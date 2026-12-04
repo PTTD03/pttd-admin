@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Portal Pentadbiran Staf - Pusat Tuisyen Teraju Didik (PTTD)</title>
     <style>
-        :root { --primary: #1E3A8A; --secondary: #D97706; --success: #059669; --bg: #F3F4F6; }
+        :root { --primary: #1E3A8A; --secondary: #D97706; --success: #059669; --purple: #7C3AED; --bg: #F3F4F6; }
         * { box-sizing: border-box; }
         body {
             margin: 0; padding: 16px; background: var(--bg);
@@ -14,7 +14,7 @@
             min-height: 100vh; display: flex; align-items: center; justify-content: center;
         }
         .container {
-            width: 100%; max-width: 760px; background: #FFFFFF; border-radius: 14px;
+            width: 100%; max-width: 820px; background: #FFFFFF; border-radius: 14px;
             padding: 28px 22px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); text-align: center;
         }
         .logo-img {
@@ -54,7 +54,7 @@
         .staff-badge { background: var(--primary); color: #FFF; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; }
         .btn-logout { background: #E5E7EB; color: #374151; border: none; padding: 7px 12px; border-radius: 6px; font-size: 12.5px; font-weight: bold; cursor: pointer; }
         .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-        @media (max-width: 600px) { .menu-grid { grid-template-columns: 1fr; } .container { padding: 20px 14px; } }
+        @media (max-width: 640px) { .menu-grid { grid-template-columns: 1fr; } .container { padding: 20px 14px; } }
         .nav-card {
             display: flex; flex-direction: column; justify-content: space-between;
             border: 2px solid #E5E7EB; border-radius: 12px; padding: 18px;
@@ -62,6 +62,8 @@
             transition: transform 0.15s, border-color 0.15s;
         }
         .nav-card:hover { transform: translateY(-2px); border-color: var(--primary); background: #EFF6FF; }
+        .nav-card.full-width { grid-column: span 2; }
+        @media (max-width: 640px) { .nav-card.full-width { grid-column: span 1; } }
         .nav-title { font-size: 16px; font-weight: bold; color: var(--primary); margin-bottom: 6px; }
         .nav-desc { font-size: 13px; color: #4B5563; line-height: 1.45; margin-bottom: 14px; }
         .nav-cta {
@@ -70,6 +72,8 @@
         }
         .nav-card.green .nav-title { color: var(--success); }
         .nav-card.green .nav-cta { background: var(--success); }
+        .nav-card.purple .nav-title { color: var(--purple); }
+        .nav-card.purple .nav-cta { background: var(--purple); }
         .nav-card.amber .nav-title { color: #B45309; }
         .nav-card.amber .nav-cta { background: var(--secondary); }
     </style>
@@ -85,7 +89,7 @@
         <p class="lock-desc">Masukkan No. IC (atau Kod ID Cawangan) dan PIN Peribadi anda.</p>
         <div class="form-group">
             <label for="staffIdInput">No. IC Staf / Kod ID Cawangan *</label>
-            <input type="text" id="staffIdInput" class="id-input" placeholder="Contoh: 550505055005 atau ABC123" autocomplete="off">
+            <input type="text" id="staffIdInput" class="id-input" placeholder="Contoh: 901225875018 atau PGadmin03" autocomplete="off">
         </div>
         <div class="form-group">
             <label for="staffPinInput">PIN Peribadi *</label>
@@ -112,10 +116,18 @@
                 <div class="nav-cta">Buka Kaunter Yuran →</div>
             </a>
 
-            <a id="linkSemakYuran" href="https://yuran.terajudidik.com/semak_yuran.html" target="_blank" rel="noopener" class="nav-card">
+            <a id="linkPengesahanKelas" href="pengesahan_kelas.html" class="nav-card purple">
                 <div>
-                    <div class="nav-title">🔍 Semakan Rekod Ibu Bapa</div>
-                    <div class="nav-desc">Lihat paparan penyata yuran dan muat turun resit PDF seperti yang dilihat oleh ibu bapa.</div>
+                    <div class="nav-title">📄 Slip Pengesahan Kelas (PDF)</div>
+                    <div class="nav-desc">Jana slip rasmi pelajar baharu (tarikh mula kelas, subjek, rincian yuran, link Maps/Waze & QR bank).</div>
+                </div>
+                <div class="nav-cta">Jana Slip Pengesahan →</div>
+            </a>
+
+            <a id="linkSemakYuran" href="https://yuran.terajudidik.com/semak_yuran.html" target="_blank" rel="noopener" class="nav-card full-width">
+                <div>
+                    <div class="nav-title">🔍 Semakan Rekod Yuran (Paparan Ibu Bapa)</div>
+                    <div class="nav-desc">Lihat penyata baki yuran semasa dan muat turun semula salinan resit PDF seperti yang dilihat oleh ibu bapa.</div>
                 </div>
                 <div class="nav-cta">Buka Halaman Semakan ↗</div>
             </a>
@@ -142,6 +154,7 @@
 <script>
 var FEE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwxKWDGDhJFLzv5bnsg76ZqgDaDJ0yvt0W7jIFr_fNLFZ5Vtrb525xySnrowk8lz2c/exec';
 var ADMIN_YURAN_URL = 'admin_yuran.html';
+var PENGESAHAN_KELAS_URL = 'pengesahan_kelas.html';
 var SEMAK_YURAN_URL = 'https://yuran.terajudidik.com/semak_yuran.html';
 
 function verifyStaffAuth(savedId, savedPin) {
@@ -170,6 +183,7 @@ function verifyStaffAuth(savedId, savedPin) {
 
         document.getElementById('staffNameDisplay').innerText = data.staff.name.toUpperCase() + ' (' + data.staff.initial + ')';
         document.getElementById('linkKaunterYuran').href = ADMIN_YURAN_URL;
+        document.getElementById('linkPengesahanKelas').href = PENGESAHAN_KELAS_URL;
         document.getElementById('linkSemakYuran').href = SEMAK_YURAN_URL;
         document.getElementById('lockScreen').style.display = 'none';
         document.getElementById('adminDashboard').style.display = 'block';

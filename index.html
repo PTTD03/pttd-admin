@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Portal Pentadbiran Staf - Pusat Tuisyen Teraju Didik (PTTD)</title>
+    <style>
+        :root { --primary: #1E3A8A; --secondary: #D97706; --success: #059669; --bg: #F3F4F6; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; padding: 16px; background: var(--bg);
+            font-family: system-ui, -apple-system, sans-serif; color: #1F2937;
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+        }
+        .container {
+            width: 100%; max-width: 760px; background: #FFFFFF; border-radius: 14px;
+            padding: 28px 22px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); text-align: center;
+        }
+        .logo-img {
+            width: 100%; max-width: 640px; height: auto; border-radius: 10px;
+            margin: 0 auto 16px auto; display: block; object-fit: contain;
+        }
+        h1 { color: var(--primary); margin: 0; font-size: 22px; }
+        .subtitle { color: #4B5563; font-size: 13.5px; margin: 6px 0 22px 0; }
+        .lock-box {
+            max-width: 400px; margin: 10px auto 20px auto; background: #F8FAFC;
+            border: 1px solid #CBD5E1; border-radius: 12px; padding: 24px 20px; text-align: left;
+        }
+        .lock-box h3 { margin: 0 0 6px 0; color: var(--primary); font-size: 17px; text-align: center; }
+        .lock-desc { font-size: 13px; color: #4B5563; margin: 0 0 16px 0; text-align: center; }
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 5px; }
+        .id-input {
+            width: 100%; padding: 11px 12px; border: 1px solid #CBD5E1; border-radius: 8px;
+            font-size: 16px; font-weight: bold; outline: none; background: #FFFFFF;
+        }
+        .pin-input {
+            width: 100%; padding: 11px 12px; border: 1px solid #CBD5E1; border-radius: 8px;
+            font-size: 20px; letter-spacing: 8px; text-align: center; font-weight: bold;
+            outline: none; background: #FFFFFF;
+        }
+        .btn-unlock {
+            width: 100%; padding: 13px; border: none; border-radius: 8px; margin-top: 6px;
+            background: var(--primary); color: #FFFFFF; font-size: 15px; font-weight: bold; cursor: pointer;
+        }
+        .btn-unlock:disabled { background: #9CA3AF; }
+        #adminDashboard { display: none; text-align: left; }
+        .staff-header {
+            background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px;
+            padding: 12px 15px; margin-bottom: 18px; display: flex;
+            justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+        }
+        .staff-badge { background: var(--primary); color: #FFF; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; }
+        .btn-logout { background: #E5E7EB; color: #374151; border: none; padding: 7px 12px; border-radius: 6px; font-size: 12.5px; font-weight: bold; cursor: pointer; }
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        @media (max-width: 600px) { .menu-grid { grid-template-columns: 1fr; } .container { padding: 20px 14px; } }
+        .nav-card {
+            display: flex; flex-direction: column; justify-content: space-between;
+            border: 2px solid #E5E7EB; border-radius: 12px; padding: 18px;
+            text-decoration: none; color: inherit; background: #F8FAFC;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+        .nav-card:hover { transform: translateY(-2px); border-color: var(--primary); background: #EFF6FF; }
+        .nav-title { font-size: 16px; font-weight: bold; color: var(--primary); margin-bottom: 6px; }
+        .nav-desc { font-size: 13px; color: #4B5563; line-height: 1.45; margin-bottom: 14px; }
+        .nav-cta {
+            display: block; text-align: center; padding: 10px; border-radius: 7px;
+            font-size: 13.5px; font-weight: bold; color: #FFF; background: var(--primary);
+        }
+        .nav-card.green .nav-title { color: var(--success); }
+        .nav-card.green .nav-cta { background: var(--success); }
+        .nav-card.amber .nav-title { color: #B45309; }
+        .nav-card.amber .nav-cta { background: var(--secondary); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <img src="https://lh3.googleusercontent.com/d/1WlMIwoIseQSpgEN7-CjLmnIOInagk1o2" class="logo-img" alt="Logo PTTD">
+    <h1>Pusat Kawalan Pentadbiran PTTD</h1>
+    <p class="subtitle">Akses Terhad Kepada Pengurusan & Staf Kaunter Sahaja</p>
+
+    <div id="lockScreen" class="lock-box">
+        <h3>🔐 Pengesahan Identiti Staf</h3>
+        <p class="lock-desc">Masukkan No. IC (atau Kod ID Cawangan) dan PIN Peribadi anda.</p>
+        <div class="form-group">
+            <label for="staffIdInput">No. IC Staf / Kod ID Cawangan *</label>
+            <input type="text" id="staffIdInput" class="id-input" placeholder="Contoh: 901225875018 atau PGadmin03" autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label for="staffPinInput">PIN Peribadi *</label>
+            <input type="password" id="staffPinInput" class="pin-input" inputmode="numeric" maxlength="8" placeholder="••••" onkeyup="if(event.key==='Enter') verifyStaffAuth()">
+        </div>
+        <button type="button" id="btnVerify" class="btn-unlock" onclick="verifyStaffAuth()">Log Masuk Portal Staf</button>
+    </div>
+
+    <div id="adminDashboard">
+        <div class="staff-header">
+            <div>
+                <span style="font-size: 13px; color: #1E3A8A; font-weight: bold;">👤 Log Masuk Sebagai: </span>
+                <span id="staffNameDisplay" class="staff-badge">-</span>
+            </div>
+            <button type="button" class="btn-logout" onclick="lockPortal()">🔒 Kunci & Keluar</button>
+        </div>
+
+        <div class="menu-grid">
+            <a id="linkKaunterYuran" href="https://yuran.terajudidik.com/admin_yuran.html" class="nav-card green">
+                <div>
+                    <div class="nav-title">🧾 Kaunter Yuran & Resit PDF</div>
+                    <div class="nav-desc">Rekod bayaran yuran, jana resit PDF rasmi, batalkan (VOID) resit salah, dan kemaskini subjek (Add/Drop).</div>
+                </div>
+                <div class="nav-cta">Buka Kaunter Yuran →</div>
+            </a>
+
+            <a id="linkSemakYuran" href="https://yuran.terajudidik.com/semak_yuran.html" target="_blank" rel="noopener" class="nav-card">
+                <div>
+                    <div class="nav-title">🔍 Semakan Rekod Ibu Bapa</div>
+                    <div class="nav-desc">Lihat paparan penyata yuran dan muat turun resit PDF seperti yang dilihat oleh ibu bapa.</div>
+                </div>
+                <div class="nav-cta">Buka Halaman Semakan ↗</div>
+            </a>
+
+            <a href="https://docs.google.com/spreadsheets/d/1rBs_XivwZZi_jbQojwMxzxL6wiko2Z4HjgoGDozKuAU/edit" target="_blank" rel="noopener" class="nav-card amber">
+                <div>
+                    <div class="nav-title">📊 Google Sheets: Pengkalan</div>
+                    <div class="nav-desc">Buka terus rekod jadual kelas, tanda subjek dan log transaksi cawangan Pengkalan.</div>
+                </div>
+                <div class="nav-cta">Buka Sheets Pengkalan ↗</div>
+            </a>
+
+            <a href="https://docs.google.com/spreadsheets/d/1MQIqsyuLDvDxMFFhKb-nyyp-C_oaiVSpZ61XupeoDVk/edit" target="_blank" rel="noopener" class="nav-card amber">
+                <div>
+                    <div class="nav-title">📊 Google Sheets: Pasir Puteh</div>
+                    <div class="nav-desc">Buka terus rekod jadual kelas, tanda subjek dan log transaksi cawangan Pasir Puteh.</div>
+                </div>
+                <div class="nav-cta">Buka Sheets Pasir Puteh ↗</div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+var FEE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwxKWDGDhJFLzv5bnsg76ZqgDaDJ0yvt0W7jIFr_fNLFZ5Vtrb525xySnrowk8lz2c/exec';
+var ADMIN_YURAN_URL = 'https://yuran.terajudidik.com/admin_yuran.html';
+var SEMAK_YURAN_URL = 'https://yuran.terajudidik.com/semak_yuran.html';
+
+function verifyStaffAuth(savedId, savedPin) {
+    var staffId = (savedId || document.getElementById('staffIdInput').value).trim();
+    var pin = (savedPin || document.getElementById('staffPinInput').value).trim();
+    if (!staffId || !pin) { alert('Sila masukkan No. IC / Kod ID Cawangan dan PIN anda.'); return; }
+
+    var btn = document.getElementById('btnVerify');
+    btn.innerText = 'Mengesahkan Identiti...';
+    btn.disabled = true;
+
+    fetch(FEE_SCRIPT_URL + '?action=adminInit&staffId=' + encodeURIComponent(staffId) + '&pin=' + encodeURIComponent(pin))
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+        btn.innerText = 'Log Masuk Portal Staf';
+        btn.disabled = false;
+        if (!data.success) {
+            try { sessionStorage.removeItem('pttd_staff_id'); sessionStorage.removeItem('pttd_admin_pin'); } catch (e) {}
+            alert('❌ ' + (data.message || 'ID Staf atau PIN tidak sah.'));
+            return;
+        }
+        try {
+            sessionStorage.setItem('pttd_staff_id', staffId);
+            sessionStorage.setItem('pttd_admin_pin', pin);
+        } catch (e) {}
+
+        document.getElementById('staffNameDisplay').innerText = data.staff.name.toUpperCase() + ' (' + data.staff.initial + ')';
+        document.getElementById('linkKaunterYuran').href = ADMIN_YURAN_URL;
+        document.getElementById('linkSemakYuran').href = SEMAK_YURAN_URL;
+        document.getElementById('lockScreen').style.display = 'none';
+        document.getElementById('adminDashboard').style.display = 'block';
+    })
+    .catch(function(err) {
+        btn.innerText = 'Log Masuk Portal Staf';
+        btn.disabled = false;
+        alert('Ralat sambungan: ' + err.message);
+    });
+}
+
+function lockPortal() {
+    try { sessionStorage.removeItem('pttd_staff_id'); sessionStorage.removeItem('pttd_admin_pin'); } catch (e) {}
+    location.reload();
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+    try {
+        var sId = sessionStorage.getItem('pttd_staff_id');
+        var sPin = sessionStorage.getItem('pttd_admin_pin');
+        if (sId && sPin) verifyStaffAuth(sId, sPin);
+    } catch (e) {}
+});
+</script>
+</body>
+</html>

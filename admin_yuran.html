@@ -47,6 +47,7 @@
         .bill-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-bottom: 1px solid #E5E7EB; cursor: pointer; }
         .bill-item:last-child { border-bottom: none; }
         .bill-item.arrears { background: #FEF2F2; }
+        .bill-item.advance-credit { background: #EFF6FF; }
         .bill-item.partial-bahan { background: #FFFBEB; }
         .bill-item-left { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
         .bill-item-left input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; }
@@ -272,6 +273,35 @@ var FEE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwxKWDGDhJFLzv5bns
 
 var currentStaffId = '', currentPin = '', activeStaffObj = null, allStudentsList = [], gradeOptions = [], subjectConfigMap = {}, selectedStudentObj = null, currentExpectedTotal = 0, currentAdminMode = 'pay';
 
+var ADMIN_MONTH_META = {
+    'Dis 2026': { y: 2026, m: 12 },
+    'Jan 2027': { y: 2027, m: 1 },
+    'Feb 2027': { y: 2027, m: 2 },
+    'Mac 2027': { y: 2027, m: 3 },
+    'Apr 2027': { y: 2027, m: 4 },
+    'Mei 2027': { y: 2027, m: 5 },
+    'Jun 2027': { y: 2027, m: 6 },
+    'Jul 2027': { y: 2027, m: 7 },
+    'Ogos 2027': { y: 2027, m: 8 },
+    'Sep 2027': { y: 2027, m: 9 },
+    'Okt 2027': { y: 2027, m: 10 },
+    'Nov 2027': { y: 2027, m: 11 }
+};
+
+function isItemOverdueBy7th(itemKey) {
+    var meta = ADMIN_MONTH_META[itemKey];
+    if (!meta) return false;
+    var now = new Date();
+    var curY = now.getFullYear();
+    var curM = now.getMonth() + 1;
+    var curD = now.getDate();
+    if (curY > meta.y) return true;
+    if (curY < meta.y) return false;
+    if (curM > meta.m) return true;
+    if (curM < meta.m) return false;
+    return curD > 7;
+}
+
 function getTodayIsoDate() {
     var d = new Date();
     var m = String(d.getMonth() + 1).padStart(2, '0');
@@ -400,7 +430,7 @@ function filterStudentsDropdown() {
     filtered.forEach(function(stu) {
         var opt = document.createElement('option');
         opt.value = stu.icNumber;
-        var bakiNote = stu.previousBalance > 0 ? (' [BAKI: RM ' + stu.previousBalance + ']') : '';
+        var bakiNote = stu.previousBalance > 0 ? (' [TUNGGAKAN: RM ' + stu.previousBalance.toFixed(2) + ']') : '';
         opt.textContent = stu.studentName.toUpperCase() + ' (' + stu.icNumber + ')' + bakiNote;
         stuSelect.appendChild(opt);
     });
@@ -446,28 +476,39 @@ function renderStudentBillItems(stu) {
     container.innerHTML = '';
     var unpaidHtml = '';
 
-    if (stu.previousBalance > 0) {
-        unpaidHtml += `
-            <label class="bill-item arrears">
-                <div class="bill-item-left">
-                    <input type="checkbox" class="fee-checkbox" data-key="Baki_Tertunggak" data-label="Baki Tertunggak Sebelum Ini" data-amount="${stu.previousBalance}" checked onchange="recalculateSelectedItems()">
-                    <span>⚠️ <strong>Baki Tertunggak Sebelum Ini</strong></span>
-                </div>
-                <span class="bill-amount">RM ${stu.previousBalance.toFixed(2)}</span>
-            </label>
-        `;
-    }
-
+    // Papar setiap item sebenar tanpa baris berganda 'Baki Tertunggak Sebelum Ini'
     stu.billItems.forEach(function(item) {
         if (!item.paid && item.amount > 0) {
-            var rowCls = item.partialPaid ? 'bill-item partial-bahan' : 'bill-item';
+            var fullRate = Number(item.fullAmount !== undefined ? item.fullAmount : item.amount);
+            var paidSoFar = Number(item.paidSoFar !== undefined ? item.paidSoFar : Math.max(0, fullRate - Number(item.amount || 0)));
+            var isOverdue = (item.isOverdue !== undefined) ? Boolean(item.isOverdue) : isItemOverdueBy7th(item.key);
+            var hasPartial = paidSoFar > 0.001;
+
+            var rowCls = 'bill-item';
+            var autoChecked = '';
+            var displayLabel = item.label;
+
+            if (isOverdue) {
+                rowCls = 'bill-item arrears';
+                autoChecked = 'checked';
+                if (displayLabel.indexOf('TUNGGAKAN') === -1) {
+                    displayLabel = '⚠️ TUNGGAKAN: ' + displayLabel;
+                }
+            } else if (hasPartial) {
+                rowCls = 'bill-item advance-credit';
+                autoChecked = 'checked';
+                if (ADMIN_MONTH_META[item.key]) {
+                    displayLabel = 'Yuran Bulanan - ' + item.key + ' (Baki Selepas Kredit RM ' + paidSoFar.toFixed(2) + ')';
+                }
+            }
+
             unpaidHtml += `
                 <label class="${rowCls}">
                     <div class="bill-item-left">
-                        <input type="checkbox" class="fee-checkbox" data-key="${item.key}" data-label="${item.label}" data-amount="${item.amount}" onchange="recalculateSelectedItems()">
-                        <span>${item.label}</span>
+                        <input type="checkbox" class="fee-checkbox" data-key="${item.key}" data-label="${displayLabel}" data-amount="${item.amount}" ${autoChecked} onchange="recalculateSelectedItems()">
+                        <span>${displayLabel}</span>
                     </div>
-                    <span class="bill-amount">RM ${item.amount.toFixed(2)}</span>
+                    <span class="bill-amount">RM ${Number(item.amount).toFixed(2)}</span>
                 </label>
             `;
         }

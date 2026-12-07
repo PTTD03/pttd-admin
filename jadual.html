@@ -291,7 +291,6 @@
       border: 1px solid #94A3B8;
       vertical-align: middle;
     }
-    .a4-table tr:nth-child(even) td { background: #F8FAFC; }
     .a4-footer {
       margin-top: 14px;
       padding-top: 10px;
@@ -994,19 +993,41 @@
       if (sorted.length === 0) {
         tbody.innerHTML = `<tr><td colspan="${multiBranch ? 4 : 3}" style="text-align:center;color:#64748B;">Tiada slot jadual dimasukkan.</td></tr>`;
       } else {
-        tbody.innerHTML = sorted.map(s => {
-          const dayCell = scheduleMode === 'exam' && s.specificDate
-            ? `<strong>${formatMalayDateDisplay(s.specificDate)}</strong> <span style="font-size:12px;color:#475569;">(${s.day})</span>`
-            : `<strong>${s.day}</strong>`;
-          return `
-            <tr>
-              <td>${dayCell}</td>
-              <td>${formatTime12h(s.startTime)} – ${formatTime12h(s.endTime)}</td>
-              <td><strong>${s.subject}</strong></td>
-              ${multiBranch ? `<td>${s.branch}</td>` : ''}
-            </tr>
-          `;
-        }).join('');
+        // Kumpulkan slot mengikut Hari (atau Tarikh Khas) untuk merge cell (rowspan)
+        const groups = [];
+        sorted.forEach(s => {
+          const groupKey = scheduleMode === 'exam' ? (s.specificDate || s.day) : s.day;
+          const lastGroup = groups[groups.length - 1];
+          if (lastGroup && lastGroup.key === groupKey) {
+            lastGroup.items.push(s);
+          } else {
+            groups.push({ key: groupKey, items: [s] });
+          }
+        });
+
+        let rowsHtml = '';
+        groups.forEach((grp, gIdx) => {
+          const rowBg = gIdx % 2 === 1 ? '#F8FAFC' : '#FFFFFF';
+          grp.items.forEach((s, itemIdx) => {
+            const dayCell = scheduleMode === 'exam' && s.specificDate
+              ? `<strong>${formatMalayDateDisplay(s.specificDate)}</strong><br><span style="font-size:12px;color:#475569;">(${s.day})</span>`
+              : `<strong>${s.day}</strong>`;
+
+            const mergedTd = itemIdx === 0
+              ? `<td rowspan="${grp.items.length}" style="background:${rowBg};vertical-align:middle;">${dayCell}</td>`
+              : '';
+
+            rowsHtml += `
+              <tr style="background:${rowBg};">
+                ${mergedTd}
+                <td style="background:${rowBg};">${formatTime12h(s.startTime)} – ${formatTime12h(s.endTime)}</td>
+                <td style="background:${rowBg};"><strong>${s.subject}</strong></td>
+                ${multiBranch ? `<td style="background:${rowBg};">${s.branch}</td>` : ''}
+              </tr>
+            `;
+          });
+        });
+        tbody.innerHTML = rowsHtml;
       }
 
       const defaultNote = '• Sila hadir 5–10 minit lebih awal sebelum kelas bermula.<br>• Sebarang pertukaran slot atau ketidakhadiran hendaklah dimaklumkan kepada pihak pentadbiran terlebih dahulu.';
@@ -1033,12 +1054,32 @@
         `*Butiran Jadual Kelas:*`
       ];
 
-      sorted.forEach((s, idx) => {
-        const dayPart = (scheduleMode === 'exam' && s.specificDate)
+      // Kumpulkan subjek pada hari yang sama untuk teks WhatsApp yang kemas
+      const groups = [];
+      sorted.forEach(s => {
+        const groupKey = scheduleMode === 'exam' && s.specificDate
           ? `${formatMalayDateDisplay(s.specificDate)} (${s.day})`
           : s.day;
-        const brPart = multiBranch ? ` [${s.branch}]` : '';
-        lines.push(`${idx + 1}. *${s.subject}* — ${dayPart}, ${formatTime12h(s.startTime)} - ${formatTime12h(s.endTime)}${brPart}`);
+        const lastGroup = groups[groups.length - 1];
+        if (lastGroup && lastGroup.dayLabel === groupKey) {
+          lastGroup.items.push(s);
+        } else {
+          groups.push({ dayLabel: groupKey, items: [s] });
+        }
+      });
+
+      groups.forEach(grp => {
+        if (grp.items.length === 1) {
+          const s = grp.items[0];
+          const brPart = multiBranch ? ` [${s.branch}]` : '';
+          lines.push(`• *${grp.dayLabel}*: ${s.subject} (${formatTime12h(s.startTime)} - ${formatTime12h(s.endTime)})${brPart}`);
+        } else {
+          lines.push(`• *${grp.dayLabel}*:`);
+          grp.items.forEach(s => {
+            const brPart = multiBranch ? ` [${s.branch}]` : '';
+            lines.push(`   ◦ ${s.subject} (${formatTime12h(s.startTime)} - ${formatTime12h(s.endTime)})${brPart}`);
+          });
+        }
       });
 
       const extra = document.getElementById('extraNoteInput').value.trim();

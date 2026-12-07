@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Portal Pentadbiran Staf - Pusat Tuisyen Teraju Didik (PTTD)</title>
     <style>
-        :root { --primary: #1E3A8A; --secondary: #D97706; --success: #059669; --purple: #7C3AED; --bg: #F3F4F6; }
+        :root { --primary: #1E3A8A; --secondary: #D97706; --success: #059669; --purple: #7C3AED; --teal: #0D9488; --bg: #F3F4F6; }
         * { box-sizing: border-box; }
         body {
             margin: 0; padding: 16px; background: var(--bg);
@@ -74,6 +74,8 @@
         .nav-card.green .nav-cta { background: var(--success); }
         .nav-card.purple .nav-title { color: var(--purple); }
         .nav-card.purple .nav-cta { background: var(--purple); }
+        .nav-card.teal .nav-title { color: var(--teal); }
+        .nav-card.teal .nav-cta { background: var(--teal); }
         .nav-card.amber .nav-title { color: #B45309; }
         .nav-card.amber .nav-cta { background: var(--secondary); }
     </style>
@@ -124,9 +126,17 @@
                 <div class="nav-cta">Jana Slip Pengesahan →</div>
             </a>
 
-            <a id="linkSemakYuran" href="https://yuran.terajudidik.com/semak_yuran.html" target="_blank" rel="noopener" class="nav-card full-width">
+            <a id="linkPenjanaJadual" href="jadual.html" class="nav-card teal">
                 <div>
-                    <div class="nav-title">🔍 Semakan Rekod Yuran (Paparan Ibu Bapa)</div>
+                    <div class="nav-title">📅 Penjana Jadual Kelas (A4 & WhatsApp)</div>
+                    <div class="nav-desc">Auto-isi jadual waktu mingguan atau peperiksaan pelajar dari Master Jadual, cetak A4 & salin teks WhatsApp.</div>
+                </div>
+                <div class="nav-cta">Buka Penjana Jadual →</div>
+            </a>
+
+            <a id="linkSemakYuran" href="https://yuran.terajudidik.com/semak_yuran.html" target="_blank" rel="noopener" class="nav-card">
+                <div>
+                    <div class="nav-title">🔍 Semakan Rekod Yuran (Ibu Bapa)</div>
                     <div class="nav-desc">Lihat penyata baki yuran semasa dan muat turun semula salinan resit PDF seperti yang dilihat oleh ibu bapa.</div>
                 </div>
                 <div class="nav-cta">Buka Halaman Semakan ↗</div>
@@ -155,6 +165,7 @@
 var FEE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwxKWDGDhJFLzv5bnsg76ZqgDaDJ0yvt0W7jIFr_fNLFZ5Vtrb525xySnrowk8lz2c/exec';
 var ADMIN_YURAN_URL = 'admin_yuran.html';
 var PENGESAHAN_KELAS_URL = 'pengesahan_kelas.html';
+var PENJANA_JADUAL_URL = 'jadual.html';
 var SEMAK_YURAN_URL = 'https://yuran.terajudidik.com/semak_yuran.html';
 
 function verifyStaffAuth(savedId, savedPin) {
@@ -184,6 +195,7 @@ function verifyStaffAuth(savedId, savedPin) {
         document.getElementById('staffNameDisplay').innerText = data.staff.name.toUpperCase() + ' (' + data.staff.initial + ')';
         document.getElementById('linkKaunterYuran').href = ADMIN_YURAN_URL;
         document.getElementById('linkPengesahanKelas').href = PENGESAHAN_KELAS_URL;
+        document.getElementById('linkPenjanaJadual').href = PENJANA_JADUAL_URL;
         document.getElementById('linkSemakYuran').href = SEMAK_YURAN_URL;
         document.getElementById('lockScreen').style.display = 'none';
         document.getElementById('adminDashboard').style.display = 'block';

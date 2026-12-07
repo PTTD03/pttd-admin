@@ -25,6 +25,10 @@
         label { font-size: 12.5px; font-weight: 600; color: #374151; margin-bottom: 4px; }
         input, select, textarea { padding: 9px 11px; border: 1px solid #D1D5DB; border-radius: 6px; font-size: 14px; width: 100%; font-family: inherit; }
         textarea { resize: vertical; min-height: 58px; }
+        .jadual-url-row { display: flex; gap: 8px; align-items: center; }
+        .btn-open-pdf { background: #0F2544; color: #FFFFFF; padding: 9px 13px; border-radius: 6px; font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; flex-shrink: 0; }
+        .jadual-badge-ok { font-size: 11.5px; color: #059669; font-weight: 600; margin-top: 4px; }
+        .jadual-badge-none { font-size: 11.5px; color: #6B7280; margin-top: 4px; }
         .settings-panel { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 14px; margin-top: 12px; }
         .settings-toggle { font-size: 13px; font-weight: bold; color: #92400E; cursor: pointer; display: inline-block; margin-top: 10px; }
         .action-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
@@ -57,6 +61,8 @@
         }
         .map-gmaps { background: #1D4ED8; }
         .map-waze { background: #0284C7; }
+        .jadual-pill { background: #0F2544; margin-top: 4px; }
+        .jadual-url-text { font-size: 8.5pt; color: #1E3A8A; word-break: break-all; margin-top: 3px; }
 
         .sec-heading { background: #1E3A8A; color: #FFFFFF; padding: 5px 10px; font-weight: 700; font-size: 10pt; margin: 12px 0 0 0; border-radius: 4px 4px 0 0; }
         .fee-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
@@ -153,8 +159,16 @@
             <input type="date" id="inStartDate" onchange="renderPreview()">
         </div>
         <div class="fg">
-            <label>Hari & Masa Kelas / Jadual</label>
+            <label>Hari & Masa Kelas / Jadual (Teks Manual)</label>
             <input type="text" id="inSchedule" placeholder="Contoh: Setiap Isnin & Rabu (8.00 - 9.30 Malam)" oninput="renderPreview()">
+        </div>
+        <div class="fg full">
+            <label>Pautan PDF Jadual Kelas (Auto-tarik dari Google Drive jika sudah dijana)</label>
+            <div class="jadual-url-row">
+                <input type="url" id="inJadualPdfUrl" placeholder="https://drive.google.com/file/d/..." oninput="renderPreview()">
+                <a id="btnPreviewJadualPdf" href="#" target="_blank" rel="noopener" class="btn-open-pdf" style="display:none;">📄 Buka PDF</a>
+            </div>
+            <div id="jadualUrlStatus" class="jadual-badge-none">Tiada pautan PDF jadual dipautkan lagi.</div>
         </div>
         <div class="fg full">
             <label>Subjek Pilihan *</label>
@@ -283,7 +297,13 @@
         </tr>
         <tr id="rowSchedule" style="display:none;">
             <td class="info-label">Jadual / Masa Kelas</td>
-            <td id="outSchedule">-</td>
+            <td>
+                <div id="outSchedule"></div>
+                <div id="outJadualPdfWrap" style="display:none;">
+                    <a id="outJadualPdfLink" href="#" target="_blank" rel="noopener" class="map-pill jadual-pill">📅 Lihat / Muat Turun Jadual Kelas Rasmi (PDF)</a>
+                    <div id="outJadualPdfText" class="jadual-url-text"></div>
+                </div>
+            </td>
         </tr>
     </table>
 
@@ -313,8 +333,8 @@
                 <div><strong>Nama Akaun:</strong> <span id="outAccHolder">-</span></div>
             </div>
             <div style="font-size:9pt; color:#374151;">
-                • Sila masukkan <strong>Nama Penuh Pelajar</strong> pada ruangan rujukan (Reference) semasa membuat pindahan.<br>
-                • Hantar resit bayaran ke talian rasmi cawangan (<strong id="outBranchPhone">019-570 2760</strong>) untuk pengesahan & pengeluaran resit rasmi PDF.
+                1. Sila masukkan <strong>Nama Penuh Pelajar</strong> pada ruangan rujukan (Reference) semasa membuat pindahan.<br>
+                2. Hantar resit bayaran ke talian rasmi cawangan (<strong id="outBranchPhone">019-570 2760</strong>) untuk pengesahan & pengeluaran resit rasmi PDF.
             </div>
         </div>
         <div class="qr-box" id="outQrContainer">
@@ -447,6 +467,7 @@ function renderPreview() {
     var branch = document.getElementById('inBranch').value;
     var startDate = formatDateMalay(document.getElementById('inStartDate').value);
     var schedule = document.getElementById('inSchedule').value.trim();
+    var jadualPdfUrl = document.getElementById('inJadualPdfUrl').value.trim();
     var subjects = document.getElementById('inSubjects').value.trim() || '-';
     var guardian = document.getElementById('inGuardian').value.trim().toUpperCase();
     var phone = document.getElementById('inPhone').value.trim();
@@ -472,9 +493,35 @@ function renderPreview() {
     document.getElementById('outSubjects').innerText = subjects;
     document.getElementById('outStartDate').innerText = startDate;
 
-    if (schedule) {
+    // Kemaskini paparan Jadual (Teks Manual & Pautan PDF Drive)
+    var btnPreviewPdf = document.getElementById('btnPreviewJadualPdf');
+    var statusEl = document.getElementById('jadualUrlStatus');
+    var hasPdfUrl = jadualPdfUrl && jadualPdfUrl.indexOf('http') === 0;
+
+    if (hasPdfUrl) {
+        btnPreviewPdf.href = jadualPdfUrl;
+        btnPreviewPdf.style.display = 'inline-block';
+        statusEl.className = 'jadual-badge-ok';
+        statusEl.innerText = '✅ Pautan PDF Jadual Kelas daripada Google Drive telah dipautkan.';
+    } else {
+        btnPreviewPdf.style.display = 'none';
+        statusEl.className = 'jadual-badge-none';
+        statusEl.innerText = 'Tiada pautan PDF jadual dipautkan lagi (boleh isi teks jadual secara manual di atas).';
+    }
+
+    if (schedule || hasPdfUrl) {
         document.getElementById('rowSchedule').style.display = 'table-row';
         document.getElementById('outSchedule').innerText = schedule;
+        document.getElementById('outSchedule').style.display = schedule ? 'block' : 'none';
+
+        var pdfWrap = document.getElementById('outJadualPdfWrap');
+        if (hasPdfUrl) {
+            pdfWrap.style.display = 'block';
+            document.getElementById('outJadualPdfLink').href = jadualPdfUrl;
+            document.getElementById('outJadualPdfText').innerText = jadualPdfUrl;
+        } else {
+            pdfWrap.style.display = 'none';
+        }
     } else {
         document.getElementById('rowSchedule').style.display = 'none';
     }
@@ -521,7 +568,9 @@ function renderPreview() {
                 "*Cawangan:* " + branch + "\n" +
                 "*Subjek:* " + subjects + "\n" +
                 "*Tarikh Mula Kelas:* " + startDate + "\n" +
+                (schedule ? ("*Jadual Kelas:* " + schedule + "\n") : "") +
                 "*Jumlah Yuran Kemasukan:* RM " + total.toFixed(2) + "\n\n" +
+                (hasPdfUrl ? ("📅 *Pautan PDF Jadual Kelas:* " + jadualPdfUrl + "\n") : "") +
                 (liveGmaps ? ("📍 *Google Maps:* " + liveGmaps + "\n") : "") +
                 (liveWaze ? ("🚗 *Waze:* " + liveWaze + "\n") : "") +
                 "\nSlip rasmi PDF dilampirkan. Terima kasih!";
@@ -577,7 +626,7 @@ function filterDbStudents() {
         .forEach(function(stu) {
             var opt = document.createElement('option');
             opt.value = stu.icNumber;
-            opt.textContent = stu.studentName.toUpperCase() + ' (' + stu.icNumber + ')';
+            opt.textContent = stu.studentName.toUpperCase() + ' (' + stu.icNumber + ')' + (stu.jadualPdfUrl ? ' [Ada PDF Jadual]' : '');
             sel.appendChild(opt);
         });
 }
@@ -593,6 +642,7 @@ function applySelectedStudent() {
     document.getElementById('inGrade').value = stu.grade2027;
     document.getElementById('inBranch').value = stu.branchSelect;
     document.getElementById('inSubjects').value = stu.selectedSubjects;
+    document.getElementById('inJadualPdfUrl').value = stu.jadualPdfUrl || '';
     document.getElementById('inGuardian').value = (stu.guardianName || '').toUpperCase();
     document.getElementById('inPhone').value = stu.motherPhone || stu.fatherPhone || '';
     document.getElementById('inRegFee').value = Number(stu.fees.regFee || 0).toFixed(2);

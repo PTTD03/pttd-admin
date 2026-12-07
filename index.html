@@ -84,11 +84,11 @@
 <div class="container">
     <img src="https://lh3.googleusercontent.com/d/1WlMIwoIseQSpgEN7-CjLmnIOInagk1o2" class="logo-img" alt="Logo PTTD">
     <h1>Pusat Kawalan Pentadbiran PTTD</h1>
-    <p class="subtitle">Akses Terhad Kepada Pengurusan & Staf Kaunter Sahaja</p>
+    <p class="subtitle">Akses Terhad Kepada Pengurusan &amp; Staf Kaunter Sahaja</p>
 
     <div id="lockScreen" class="lock-box">
         <h3>🔐 Pengesahan Identiti Staf</h3>
-        <p class="lock-desc">Masukkan No. IC (atau Kod ID Cawangan) dan PIN Peribadi anda.</p>
+        <p class="lock-desc">Log masuk sekali di sini untuk membuka akses ke semua sistem pentadbiran.</p>
         <div class="form-group">
             <label for="staffIdInput">No. IC Staf / Kod ID Cawangan *</label>
             <input type="text" id="staffIdInput" class="id-input" placeholder="Contoh: 901225875018 atau PGadmin03" autocomplete="off">
@@ -106,13 +106,13 @@
                 <span style="font-size: 13px; color: #1E3A8A; font-weight: bold;">👤 Log Masuk Sebagai: </span>
                 <span id="staffNameDisplay" class="staff-badge">-</span>
             </div>
-            <button type="button" class="btn-logout" onclick="lockPortal()">🔒 Kunci & Keluar</button>
+            <button type="button" class="btn-logout" onclick="lockPortal()">🔒 Kunci &amp; Keluar Semua Sistem</button>
         </div>
 
         <div class="menu-grid">
             <a id="linkKaunterYuran" href="admin_yuran.html" class="nav-card green">
                 <div>
-                    <div class="nav-title">🧾 Kaunter Yuran & Resit PDF</div>
+                    <div class="nav-title">🧾 Kaunter Yuran &amp; Resit PDF</div>
                     <div class="nav-desc">Rekod bayaran yuran, jana resit PDF rasmi, batalkan (VOID) resit salah, dan kemaskini subjek (Add/Drop).</div>
                 </div>
                 <div class="nav-cta">Buka Kaunter Yuran →</div>
@@ -121,15 +121,15 @@
             <a id="linkPengesahanKelas" href="pengesahan_kelas.html" class="nav-card purple">
                 <div>
                     <div class="nav-title">📄 Slip Pengesahan Kelas (PDF)</div>
-                    <div class="nav-desc">Jana slip rasmi pelajar baharu (tarikh mula kelas, subjek, rincian yuran, link Maps/Waze & QR bank).</div>
+                    <div class="nav-desc">Jana slip rasmi pelajar baharu (tarikh mula kelas, subjek, rincian yuran, link Maps/Waze &amp; QR bank).</div>
                 </div>
                 <div class="nav-cta">Jana Slip Pengesahan →</div>
             </a>
 
             <a id="linkPenjanaJadual" href="jadual.html" class="nav-card teal">
                 <div>
-                    <div class="nav-title">📅 Penjana Jadual Kelas (A4 & WhatsApp)</div>
-                    <div class="nav-desc">Auto-isi jadual waktu mingguan atau peperiksaan pelajar dari Master Jadual, cetak A4 & salin teks WhatsApp.</div>
+                    <div class="nav-title">📅 Penjana Jadual Kelas (A4 &amp; WhatsApp)</div>
+                    <div class="nav-desc">Auto-isi jadual waktu mingguan atau peperiksaan pelajar dari Master Jadual, cetak A4 &amp; salin teks WhatsApp.</div>
                 </div>
                 <div class="nav-cta">Buka Penjana Jadual →</div>
             </a>
@@ -168,6 +168,16 @@ var PENGESAHAN_KELAS_URL = 'pengesahan_kelas.html';
 var PENJANA_JADUAL_URL = 'jadual.html';
 var SEMAK_YURAN_URL = 'https://yuran.terajudidik.com/semak_yuran.html';
 
+function clearAllStaffSessions() {
+    try {
+        localStorage.removeItem('pttd_staff_id');
+        localStorage.removeItem('pttd_admin_pin');
+        localStorage.removeItem('pttd_staff_name');
+        sessionStorage.removeItem('pttd_staff_id');
+        sessionStorage.removeItem('pttd_admin_pin');
+    } catch (e) {}
+}
+
 function verifyStaffAuth(savedId, savedPin) {
     var staffId = (savedId || document.getElementById('staffIdInput').value).trim();
     var pin = (savedPin || document.getElementById('staffPinInput').value).trim();
@@ -183,16 +193,20 @@ function verifyStaffAuth(savedId, savedPin) {
         btn.innerText = 'Log Masuk Portal Staf';
         btn.disabled = false;
         if (!data.success) {
-            try { sessionStorage.removeItem('pttd_staff_id'); sessionStorage.removeItem('pttd_admin_pin'); } catch (e) {}
+            clearAllStaffSessions();
             alert('❌ ' + (data.message || 'ID Staf atau PIN tidak sah.'));
             return;
         }
+        var displayName = data.staff.name.toUpperCase() + ' (' + data.staff.initial + ')';
         try {
+            localStorage.setItem('pttd_staff_id', staffId);
+            localStorage.setItem('pttd_admin_pin', pin);
+            localStorage.setItem('pttd_staff_name', displayName);
             sessionStorage.setItem('pttd_staff_id', staffId);
             sessionStorage.setItem('pttd_admin_pin', pin);
         } catch (e) {}
 
-        document.getElementById('staffNameDisplay').innerText = data.staff.name.toUpperCase() + ' (' + data.staff.initial + ')';
+        document.getElementById('staffNameDisplay').innerText = displayName;
         document.getElementById('linkKaunterYuran').href = ADMIN_YURAN_URL;
         document.getElementById('linkPengesahanKelas').href = PENGESAHAN_KELAS_URL;
         document.getElementById('linkPenjanaJadual').href = PENJANA_JADUAL_URL;
@@ -208,14 +222,14 @@ function verifyStaffAuth(savedId, savedPin) {
 }
 
 function lockPortal() {
-    try { sessionStorage.removeItem('pttd_staff_id'); sessionStorage.removeItem('pttd_admin_pin'); } catch (e) {}
+    clearAllStaffSessions();
     location.reload();
 }
 
 window.addEventListener('DOMContentLoaded', function() {
     try {
-        var sId = sessionStorage.getItem('pttd_staff_id');
-        var sPin = sessionStorage.getItem('pttd_admin_pin');
+        var sId = localStorage.getItem('pttd_staff_id') || sessionStorage.getItem('pttd_staff_id');
+        var sPin = localStorage.getItem('pttd_admin_pin') || sessionStorage.getItem('pttd_admin_pin');
         if (sId && sPin) verifyStaffAuth(sId, sPin);
     } catch (e) {}
 });

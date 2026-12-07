@@ -84,6 +84,11 @@
         .fee-table th { background: #EFF6FF; color: #1E3A8A; font-size: 9pt; }
         .fee-table td.amt, .fee-table th.amt { text-align: right; width: 25%; font-weight: 700; }
         .fee-total-row td { background: #FEF3C7; font-weight: 800; color: #92400E; font-size: 10.2pt; }
+        .next-month-note {
+            background: #F8FAFC; border: 1px solid #CBD5E1; border-top: none;
+            padding: 6px 10px; font-size: 8.8pt; color: #1E3A8A;
+            margin-top: -10px; margin-bottom: 10px; border-radius: 0 0 5px 5px;
+        }
 
         .pay-box {
             border: 1.5px solid #1E3A8A; border-radius: 8px; padding: 10px 12px; background: #F8FAFC;
@@ -248,6 +253,10 @@
                 <label>Keterangan Caj Lain / Diskaun</label>
                 <input type="text" id="inOtherLabel" placeholder="Contoh: Diskaun Pendaftaran Awal" oninput="renderPreview()">
             </div>
+            <div class="fg full" style="grid-column: 1 / -1;">
+                <label>Nota Yuran Mulai Bulan Kedua &amp; Seterusnya (Auto-kira ikut yuran bulanan jika dibiarkan kosong)</label>
+                <input type="text" id="inNextMonthNote" placeholder="Contoh: RM 180.00 / bulan (bayaran bulanan bermula bulan kedua &amp; seterusnya)" oninput="renderPreview()">
+            </div>
         </div>
 
         <div class="settings-toggle" onclick="toggleBranchSettings()">
@@ -353,6 +362,9 @@
                 </tr>
             </tfoot>
         </table>
+        <div class="next-month-note" id="outNextMonthNote">
+            <strong>Nota Yuran Mulai Bulan Kedua &amp; Seterusnya:</strong> <span id="outNextMonthText">RM 0.00 / bulan</span>
+        </div>
 
         <div class="sec-heading" style="border-radius:4px; margin-bottom:7px;">MAKLUMAT PEMBAYARAN (PINDAHAN BANK / DUITNOW QR)</div>
         <div class="pay-box">
@@ -661,6 +673,10 @@ function renderPreview() {
     document.getElementById('outFeeRows').innerHTML = rowsHtml;
     document.getElementById('outTotalFee').innerText = 'RM ' + total.toFixed(2);
 
+    var customNextNote = document.getElementById('inNextMonthNote').value.trim();
+    var defaultNextNote = 'RM ' + monthFee.toFixed(2) + ' / bulan (bayaran bulanan bermula bulan kedua & seterusnya)';
+    document.getElementById('outNextMonthText').innerText = customNextNote || defaultNextNote;
+
     var payHeading = isDualBranch
         ? ('Akaun Rasmi Pembayaran — ' + cfg.title + ' (Cawangan Utama / Subjek Pertama)')
         : ('Akaun Rasmi Pembayaran — ' + (branch === 'Online' ? 'Kelas Online PTTD' : ('Cawangan ' + branch)));
@@ -719,6 +735,7 @@ function renderPreview() {
                 "*Tarikh Mula Kelas:* " + startDate + "\n" +
                 (schedule ? ("*Jadual Kelas:* " + schedule + "\n") : "") +
                 "*Jumlah Yuran Kemasukan:* RM " + total.toFixed(2) + "\n" +
+                "*Yuran Mulai Bulan Kedua & Seterusnya:* " + (customNextNote || defaultNextNote) + "\n" +
                 (hasPdfUrl ? ("\n📅 *Pautan PDF Jadual Kelas:* " + jadualPdfUrl + "\n") : "") +
                 waLocationText +
                 "\nSlip rasmi PDF dilampirkan. Terima kasih!";
@@ -822,6 +839,7 @@ function applySelectedStudent() {
     document.getElementById('inMatFee').value = Number(stu.fees.matFee || 0).toFixed(2);
     document.getElementById('inMonthFee').value = Number(stu.fees.monthlyFee || 0).toFixed(2);
     document.getElementById('inMonthLabel').value = stu.grade2027 === 'Form 5' ? 'Yuran Bulanan (Disember 2026 / Jan 2027)' : 'Yuran Bulanan (Januari 2027)';
+    document.getElementById('inNextMonthNote').value = '';
 
     onBranchChange();
 }

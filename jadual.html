@@ -103,15 +103,15 @@
 
     /* LAYOUT */
     .container {
-      max-width: 1360px;
+      max-width: 1440px;
       margin: 20px auto;
       padding: 0 16px 40px;
       display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
+      grid-template-columns: 0.96fr 1.04fr;
       gap: 20px;
       align-items: start;
     }
-    @media (max-width: 1024px) {
+    @media (max-width: 1080px) {
       .container { grid-template-columns: 1fr; }
     }
 
@@ -230,81 +230,86 @@
       margin-top: 6px;
     }
 
-    /* PREVIEW A4 */
+    /* PREVIEW A4 LANDSCAPE */
+    .a4-scroll-wrap {
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
     .a4-preview {
       background: #fff;
       border: 1px solid #CBD5E1;
       border-radius: 10px;
-      padding: 26px 28px;
+      padding: 24px 28px;
       color: #0F172A;
+      min-width: 680px;
     }
     .a4-header {
       text-align: center;
-      border-bottom: 2px solid var(--navy);
-      padding-bottom: 12px;
-      margin-bottom: 16px;
+      border-bottom: 2.5px solid var(--navy);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
     }
     .a4-header img {
-      max-width: 440px;
+      max-width: 420px;
       width: 100%;
       height: auto;
-      margin: 0 auto 8px;
+      margin: 0 auto 6px;
       display: block;
     }
     .a4-doc-title {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 800;
       color: var(--navy);
       text-transform: uppercase;
       margin: 4px 0 2px;
     }
     .a4-doc-sub {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--muted);
     }
     .a4-meta {
       width: 100%;
       border-collapse: collapse;
       margin-bottom: 14px;
-      font-size: 12.5px;
+      font-size: 13px;
     }
     .a4-meta td {
-      padding: 5px 8px;
-      border: 1px solid #CBD5E1;
+      padding: 6px 9px;
+      border: 1px solid #94A3B8;
     }
     .a4-meta td.lbl {
-      background: #F8FAFC;
+      background: #F1F5F9;
       font-weight: 700;
-      width: 24%;
+      width: 18%;
       color: var(--navy);
     }
     .a4-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12.5px;
-      margin-top: 8px;
+      font-size: 13.5px;
+      margin-top: 6px;
     }
     .a4-table th {
       background: var(--navy);
       color: #fff;
-      padding: 8px 10px;
+      padding: 9px 11px;
       text-align: left;
       border: 1px solid var(--navy);
       font-weight: 700;
     }
     .a4-table td {
-      padding: 8px 10px;
-      border: 1px solid #CBD5E1;
-      vertical-align: top;
+      padding: 9px 11px;
+      border: 1px solid #94A3B8;
+      vertical-align: middle;
     }
     .a4-table tr:nth-child(even) td { background: #F8FAFC; }
     .a4-footer {
-      margin-top: 16px;
+      margin-top: 14px;
       padding-top: 10px;
       border-top: 1px dashed #94A3B8;
-      font-size: 11.5px;
-      color: var(--muted);
-      line-height: 1.5;
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.55;
     }
 
     /* MODAL */
@@ -367,13 +372,18 @@
       display: none;
     }
 
-    /* PRINT A4 */
+    /* PRINT A4 LANDSCAPE */
+    @page {
+      size: A4 landscape;
+      margin: 12mm 14mm;
+    }
     @media print {
-      body { background: #fff; }
+      body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .topbar, .left-panel, .no-print, .toast, .modal-backdrop { display: none !important; }
       .container { display: block; max-width: 100%; margin: 0; padding: 0; }
       .right-panel { border: none; box-shadow: none; padding: 0; }
-      .a4-preview { border: none; padding: 0; }
+      .a4-scroll-wrap { overflow: visible; }
+      .a4-preview { border: none; padding: 0; min-width: 0; width: 100%; }
     }
   </style>
 </head>
@@ -491,10 +501,10 @@
       </div>
     </div>
 
-    <!-- PANEL KANAN: PRATONTON A4 & TINDAKAN -->
+    <!-- PANEL KANAN: PRATONTON A4 LANDSCAPE & TINDAKAN -->
     <div class="card right-panel">
       <div class="card-header no-print">
-        <h3 class="card-title">Pratonton Pengesahan Jadual (A4)</h3>
+        <h3 class="card-title">Pratonton Pengesahan Jadual (A4 Landscape)</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-green btn-sm" onclick="copyWhatsAppText()">💬 Salin WhatsApp</button>
           <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Cetak / PDF</button>
@@ -502,40 +512,47 @@
         </div>
       </div>
 
-      <div class="a4-preview" id="a4PreviewArea">
-        <div class="a4-header">
-          <img src="https://lh3.googleusercontent.com/d/1WlMIwoIseQSpgEN7-CjLmnIOInagk1o2" alt="Header PTTD">
-          <div class="a4-doc-title" id="previewDocTitle">JADUAL KELAS &amp; PENGESAHAN PENDAFTARAN SESI 2027</div>
-          <div class="a4-doc-sub">Pusat Tuisyen Teraju Didik • Pengkalan &amp; Pasir Puteh, Ipoh</div>
+      <div id="driveLinkBanner" class="no-print" style="display:none;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;padding:10px 12px;border-radius:8px;margin-bottom:12px;font-size:12.5px;justify-content:space-between;align-items:center;gap:8px;">
+        <span>✅ PDF Jadual (A4 Landscape) berjaya disimpan ke Google Drive pelajar.</span>
+        <a id="drivePdfLink" href="#" target="_blank" class="btn btn-green btn-sm">📄 Buka PDF Drive</a>
+      </div>
+
+      <div class="a4-scroll-wrap">
+        <div class="a4-preview" id="a4PreviewArea">
+          <div class="a4-header">
+            <img src="https://lh3.googleusercontent.com/d/1WlMIwoIseQSpgEN7-CjLmnIOInagk1o2" alt="Header PTTD">
+            <div class="a4-doc-title" id="previewDocTitle">JADUAL KELAS &amp; PENGESAHAN PENDAFTARAN SESI 2027</div>
+            <div class="a4-doc-sub">Pusat Tuisyen Teraju Didik • Pengkalan &amp; Pasir Puteh, Ipoh</div>
+          </div>
+
+          <table class="a4-meta">
+            <tr>
+              <td class="lbl">Nama Pelajar</td>
+              <td id="pvName" style="font-weight:700;">-</td>
+              <td class="lbl">No. Rujukan</td>
+              <td id="pvRef">PTTD/JW/2027/001</td>
+            </tr>
+            <tr>
+              <td class="lbl">Tahun / Tingkatan</td>
+              <td id="pvLevel">-</td>
+              <td class="lbl" id="pvDateLbl">Tarikh Kuat Kuasa</td>
+              <td id="pvDate">-</td>
+            </tr>
+            <tr>
+              <td class="lbl">Cawangan</td>
+              <td id="pvBranch">-</td>
+              <td class="lbl">Format Kelas</td>
+              <td id="pvMode">Regular</td>
+            </tr>
+          </table>
+
+          <table class="a4-table" id="previewScheduleTable">
+            <thead id="previewTableHead"></thead>
+            <tbody id="previewTableBody"></tbody>
+          </table>
+
+          <div class="a4-footer" id="previewFooterNote"></div>
         </div>
-
-        <table class="a4-meta">
-          <tr>
-            <td class="lbl">Nama Pelajar</td>
-            <td id="pvName" style="font-weight:700;">-</td>
-            <td class="lbl">No. Rujukan</td>
-            <td id="pvRef">PTTD/JW/2027/001</td>
-          </tr>
-          <tr>
-            <td class="lbl">Tahun / Tingkatan</td>
-            <td id="pvLevel">-</td>
-            <td class="lbl" id="pvDateLbl">Tarikh Kuat Kuasa</td>
-            <td id="pvDate">-</td>
-          </tr>
-          <tr>
-            <td class="lbl">Cawangan</td>
-            <td id="pvBranch">-</td>
-            <td class="lbl">Format Kelas</td>
-            <td id="pvMode">Regular</td>
-          </tr>
-        </table>
-
-        <table class="a4-table" id="previewScheduleTable">
-          <thead id="previewTableHead"></thead>
-          <tbody id="previewTableBody"></tbody>
-        </table>
-
-        <div class="a4-footer" id="previewFooterNote"></div>
       </div>
     </div>
   </div>
@@ -732,11 +749,13 @@
 
       selectedStudentObj = null;
       document.getElementById('studentBanner').style.display = 'none';
+      document.getElementById('driveLinkBanner').style.display = 'none';
       renderPreview();
     }
 
     function onStudentSelect() {
       const ic = document.getElementById('studentSelect').value;
+      document.getElementById('driveLinkBanner').style.display = 'none';
       if (!ic) {
         selectedStudentObj = null;
         document.getElementById('studentBanner').style.display = 'none';
@@ -999,7 +1018,7 @@
       } else {
         tbody.innerHTML = sorted.map(s => {
           const dayCell = scheduleMode === 'exam' && s.specificDate
-            ? `<strong>${formatMalayDateDisplay(s.specificDate)}</strong><br><span style="font-size:11px;color:#475569;">(${s.day})</span>`
+            ? `<strong>${formatMalayDateDisplay(s.specificDate)}</strong> <span style="font-size:12px;color:#475569;">(${s.day})</span>`
             : `<strong>${s.day}</strong>`;
           return `
             <tr>
@@ -1088,6 +1107,11 @@
         const data = await res.json();
         if (data.success) {
           showToast(data.message);
+          if (data.pdfUrl) {
+            const banner = document.getElementById('driveLinkBanner');
+            document.getElementById('drivePdfLink').href = data.pdfUrl;
+            banner.style.display = 'flex';
+          }
         } else {
           showToast('Ralat: ' + data.message);
         }

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Penjana Jadual Kelas &amp; Pengesahan | Pusat Tuisyen Teraju Didik 2027</title>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -74,9 +75,9 @@
     .btn-danger:hover:not(:disabled) { background: #FECACA; }
     .btn-sm { padding: 6px 10px; font-size: 12px; }
 
-    /* LOGIN SCREEN */
-    .login-wrap {
-      max-width: 420px;
+    /* STATUS / GATE SCREEN */
+    .gate-wrap {
+      max-width: 440px;
       margin: 70px auto;
       background: #fff;
       border-radius: 16px;
@@ -85,21 +86,9 @@
       border: 1px solid var(--border);
       text-align: center;
     }
-    .login-wrap img { max-width: 240px; margin-bottom: 14px; }
-    .login-wrap h2 { margin: 0 0 6px; font-size: 20px; color: var(--navy); }
-    .login-wrap p { margin: 0 0 20px; font-size: 13px; color: var(--muted); }
-    .pin-input {
-      width: 100%;
-      padding: 13px;
-      font-size: 20px;
-      font-weight: 800;
-      text-align: center;
-      letter-spacing: 6px;
-      border: 2px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 14px;
-    }
-    .pin-input:focus { outline: none; border-color: var(--navy); }
+    .gate-wrap img { max-width: 240px; margin-bottom: 14px; }
+    .gate-wrap h2 { margin: 0 0 8px; font-size: 19px; color: var(--navy); }
+    .gate-wrap p { margin: 0 0 20px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 
     /* LAYOUT */
     .container {
@@ -399,21 +388,21 @@
       </div>
     </div>
     <div class="topbar-actions">
-      <a href="index.html" class="btn btn-ghost">← Menu Utama</a>
+      <a href="index.html" class="btn btn-ghost">← Portal Utama Staf</a>
       <button class="btn btn-ghost" onclick="openMasterModal()">⚙️ Urus Master Jadual</button>
       <button class="btn btn-ghost" onclick="loadSystemData(true)">🔄 Refresh Data</button>
       <button class="btn btn-ghost" onclick="logoutStaff()">🔒 Log Keluar</button>
     </div>
   </div>
 
-  <!-- LOGIN VIEW -->
-  <div class="login-wrap" id="loginView">
+  <!-- LOADING / UNAUTHORIZED GATE VIEW (TIADA KOTAK PIN) -->
+  <div class="gate-wrap" id="gateView">
     <img src="https://lh3.googleusercontent.com/d/1WlMIwoIseQSpgEN7-CjLmnIOInagk1o2" alt="Logo PTTD">
-    <h2>Portal Penjana Jadual Kelas</h2>
-    <p>Masukkan PIN Staf untuk menarik senarai pelajar &amp; jadual induk dari sistem yuran.</p>
-    <input type="password" id="pinInput" class="pin-input" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter') loginStaff()" />
-    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" id="loginBtn" onclick="loginStaff()">Masuk Sistem Jadual</button>
-    <div id="loginError" style="color:var(--red);font-size:12.5px;font-weight:700;margin-top:10px;"></div>
+    <h2 id="gateTitle">⏳ Membuka Penjana Jadual Kelas...</h2>
+    <p id="gateDesc">Mengesahkan sesi staf daripada Portal Utama PTTD...</p>
+    <a id="gateLoginBtn" href="index.html" class="btn btn-primary" style="display:none;width:100%;justify-content:center;padding:12px;">
+      🔐 Log Masuk Melalui Portal Utama Staf →
+    </a>
   </div>
 
   <!-- MAIN WORKSPACE -->
@@ -641,41 +630,34 @@
       window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3500);
     }
 
-    async function loginStaff() {
-      const pin = document.getElementById('pinInput').value.trim();
-      const errEl = document.getElementById('loginError');
-      errEl.textContent = '';
-      if (!pin) { errEl.textContent = 'Sila masukkan PIN staf.'; return; }
-
-      currentPin = pin;
-      await loadSystemData(false);
+    function showBlockedGate(msg) {
+      document.getElementById('gateTitle').textContent = '🔒 Akses Terhad Staf PTTD';
+      document.getElementById('gateDesc').textContent = msg || 'Halaman ini hanya boleh diakses selepas log masuk melalui Portal Utama Staf.';
+      document.getElementById('gateLoginBtn').style.display = 'inline-flex';
     }
 
     async function loadSystemData(forceRefresh) {
-      const btn = document.getElementById('loginBtn');
-      const errEl = document.getElementById('loginError');
-      if (btn) { btn.disabled = true; btn.textContent = 'Memuatkan Data...'; }
-
       try {
         const url = `${SCRIPT_URL}?action=jadualInit&pin=${encodeURIComponent(currentPin)}${forceRefresh ? '&refresh=1' : ''}`;
         const res = await fetch(url);
         const data = await res.json();
 
         if (!data.success) {
-          try { sessionStorage.removeItem('pttd_admin_pin'); } catch (e) {}
-          if (errEl) errEl.textContent = data.message || 'Gagal log masuk.';
-          if (btn) { btn.disabled = false; btn.textContent = 'Masuk Sistem Jadual'; }
+          try {
+            localStorage.removeItem('pttd_staff_id');
+            localStorage.removeItem('pttd_admin_pin');
+            sessionStorage.removeItem('pttd_admin_pin');
+          } catch (e) {}
+          showBlockedGate(data.message || 'Sesi log masuk tidak sah atau telah tamat.');
           return;
         }
-
-        try { sessionStorage.setItem('pttd_admin_pin', currentPin); } catch (e) {}
 
         staffInfo = data.staff;
         allStudents = data.students || [];
         subjectConfig = data.subjectConfig || {};
         masterJadual = data.masterJadual || [];
 
-        document.getElementById('loginView').style.display = 'none';
+        document.getElementById('gateView').style.display = 'none';
         document.getElementById('topbar').style.display = 'flex';
         document.getElementById('mainView').style.display = 'grid';
         document.getElementById('staffLabel').textContent = `Staf: ${staffInfo.name} (${staffInfo.initial}) • Sesi 2027`;
@@ -685,23 +667,19 @@
         renderPreview();
         if (forceRefresh) showToast('Data berjaya dikemas kini dari Google Sheets.');
       } catch (e) {
-        if (errEl) errEl.textContent = 'Ralat sambungan pelayan: ' + e.message;
-      } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'Masuk Sistem Jadual'; }
+        showBlockedGate('Ralat sambungan pelayan: ' + e.message);
       }
     }
 
     function logoutStaff() {
       try {
+        localStorage.removeItem('pttd_staff_id');
+        localStorage.removeItem('pttd_admin_pin');
+        localStorage.removeItem('pttd_staff_name');
         sessionStorage.removeItem('pttd_staff_id');
         sessionStorage.removeItem('pttd_admin_pin');
       } catch (e) {}
-      currentPin = '';
-      staffInfo = null;
-      document.getElementById('pinInput').value = '';
-      document.getElementById('loginView').style.display = 'block';
-      document.getElementById('topbar').style.display = 'none';
-      document.getElementById('mainView').style.display = 'none';
+      window.location.href = 'index.html';
     }
 
     function populateFilters() {
@@ -1233,15 +1211,20 @@
       }
     }
 
-    // AUTO-LOGIN DARI PORTAL UTAMA (index.html)
+    // SEMAK SESI DARI PORTAL UTAMA (index.html) SAHAJA
     window.addEventListener('DOMContentLoaded', function() {
+      let savedPin = '';
       try {
-        const savedPin = sessionStorage.getItem('pttd_admin_pin');
-        if (savedPin) {
-          document.getElementById('pinInput').value = savedPin;
-          loginStaff();
-        }
+        savedPin = localStorage.getItem('pttd_admin_pin') || sessionStorage.getItem('pttd_admin_pin') || '';
       } catch (e) {}
+
+      if (!savedPin) {
+        showBlockedGate('Sila log masuk melalui Portal Utama Staf terlebih dahulu untuk menggunakan Penjana Jadual Kelas.');
+        return;
+      }
+
+      currentPin = savedPin;
+      loadSystemData(false);
     });
   </script>
 </body>

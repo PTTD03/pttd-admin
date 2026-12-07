@@ -9,6 +9,13 @@
         :root { --primary: #1E3A8A; --secondary: #D97706; --success: #059669; --bg: #F3F4F6; }
         * { box-sizing: border-box; }
         body { margin: 0; padding: 16px; background: var(--bg); font-family: system-ui, -apple-system, sans-serif; color: #1F2937; }
+        .gate-box {
+            max-width: 440px; margin: 70px auto; background: #FFFFFF; border-radius: 14px;
+            padding: 30px 24px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); text-align: center;
+        }
+        .gate-box img { max-width: 240px; margin-bottom: 12px; }
+        .gate-box h2 { color: var(--primary); margin: 0 0 8px 0; font-size: 19px; }
+        .gate-box p { color: #4B5563; font-size: 13.5px; margin: 0 0 18px 0; line-height: 1.5; }
         .editor-wrapper { max-width: 960px; margin: 0 auto 24px auto; background: #FFFFFF; border-radius: 12px; padding: 22px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
         .top-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
         .btn-back { background: #EFF6FF; color: var(--primary); border: 1px solid #BFDBFE; padding: 8px 14px; border-radius: 7px; font-size: 13px; font-weight: bold; text-decoration: none; }
@@ -89,7 +96,7 @@
         @page { size: A4 portrait; margin: 0; }
         @media print {
             body { background: #FFFFFF; padding: 0; margin: 0; }
-            .editor-wrapper { display: none !important; }
+            .editor-wrapper, .gate-box { display: none !important; }
             .a4-sheet {
                 width: 210mm; min-height: 297mm; margin: 0; box-shadow: none;
                 padding: 12mm 14mm; -webkit-print-color-adjust: exact; print-color-adjust: exact;
@@ -100,258 +107,269 @@
 </head>
 <body>
 
-<div class="editor-wrapper">
-    <div class="top-nav">
-        <a href="index.html" class="btn-back">← Portal Utama Staf</a>
-        <span id="staffBadgeDisplay" class="staff-tag">Memuatkan Sesi Staf...</span>
-    </div>
-    <h1>📄 Penjana Slip Pengesahan Kelas & Yuran (Pelajar Baharu)</h1>
-    <p class="sub">Pilih pelajar dari rekod pendaftaran atau isi secara manual, kemudian simpan sebagai PDF untuk dihantar kepada penjaga.</p>
-
-    <div class="section-bar">1. Auto-Isi Daripada Rekod Pendaftaran (Pilihan)</div>
-    <div class="grid-3">
-        <div class="fg">
-            <label>Cawangan</label>
-            <select id="dbBranch" onchange="filterDbStudents()">
-                <option value="Pengkalan">Pengkalan</option>
-                <option value="Pasir Puteh">Pasir Puteh</option>
-                <option value="Online">Online</option>
-            </select>
-        </div>
-        <div class="fg">
-            <label>Tahun / Tingkatan</label>
-            <select id="dbGrade" onchange="filterDbStudents()">
-                <option value="">-- Pilih Tahun / Tingkatan --</option>
-            </select>
-        </div>
-        <div class="fg">
-            <label>Pilih Nama Pelajar</label>
-            <select id="dbStudent" onchange="applySelectedStudent()">
-                <option value="">-- Pilih pelajar --</option>
-            </select>
-        </div>
-    </div>
-
-    <div class="section-bar">2. Butiran Pelajar, Cawangan & Tarikh Mula Kelas</div>
-    <div class="grid-2">
-        <div class="fg">
-            <label>Nama Penuh Pelajar *</label>
-            <input type="text" id="inName" placeholder="Contoh: AHMAD RAYYAN BIN ALI" oninput="renderPreview()">
-        </div>
-        <div class="fg">
-            <label>No. MyKad / MyKid Pelajar *</label>
-            <input type="text" id="inIc" placeholder="Contoh: 140512085123" oninput="renderPreview()">
-        </div>
-        <div class="fg">
-            <label>Tahun / Tingkatan (Sesi 2027) *</label>
-            <input type="text" id="inGrade" placeholder="Contoh: Tahun 5 / Form 3" oninput="renderPreview()">
-        </div>
-        <div class="fg">
-            <label>Cawangan Pilihan *</label>
-            <select id="inBranch" onchange="onBranchChange()">
-                <option value="Pengkalan">Cawangan Pengkalan</option>
-                <option value="Pasir Puteh">Cawangan Pasir Puteh</option>
-                <option value="Online">Kelas Online (Google Meet / Zoom)</option>
-            </select>
-        </div>
-        <div class="fg">
-            <label>Tarikh Mula Kelas *</label>
-            <input type="date" id="inStartDate" onchange="renderPreview()">
-        </div>
-        <div class="fg">
-            <label>Hari & Masa Kelas / Jadual (Teks Manual)</label>
-            <input type="text" id="inSchedule" placeholder="Contoh: Setiap Isnin & Rabu (8.00 - 9.30 Malam)" oninput="renderPreview()">
-        </div>
-        <div class="fg full">
-            <label>Pautan PDF Jadual Kelas (Auto-tarik dari Google Drive jika sudah dijana)</label>
-            <div class="jadual-url-row">
-                <input type="url" id="inJadualPdfUrl" placeholder="https://drive.google.com/file/d/..." oninput="renderPreview()">
-                <a id="btnPreviewJadualPdf" href="#" target="_blank" rel="noopener" class="btn-open-pdf" style="display:none;">📄 Buka PDF</a>
-            </div>
-            <div id="jadualUrlStatus" class="jadual-badge-none">Tiada pautan PDF jadual dipautkan lagi.</div>
-        </div>
-        <div class="fg full">
-            <label>Subjek Pilihan *</label>
-            <input type="text" id="inSubjects" placeholder="Contoh: Bahasa Melayu, Bahasa Inggeris, Matematik, Sains" oninput="renderPreview()">
-        </div>
-        <div class="fg">
-            <label>Nama Penjaga</label>
-            <input type="text" id="inGuardian" placeholder="Nama Ibu / Bapa / Penjaga" oninput="renderPreview()">
-        </div>
-        <div class="fg">
-            <label>No. WhatsApp Penjaga (Untuk Butang Hantar WA)</label>
-            <input type="text" id="inPhone" placeholder="Contoh: 0195702760" oninput="renderPreview()">
-        </div>
-    </div>
-
-    <div class="section-bar">3. Rincian Yuran Kemasukan (RM)</div>
-    <div class="grid-3">
-        <div class="fg">
-            <label>Yuran Pendaftaran (RM)</label>
-            <input type="number" id="inRegFee" step="0.01" min="0" value="25.00" oninput="renderPreview()">
-        </div>
-        <div class="fg">
-            <label>Yuran Bahan / Modul (RM)</label>
-            <input type="number" id="inMatFee" step="0.01" min="0" value="35.00" oninput="renderPreview()">
-        </div>
-        <div class="fg">
-            <label id="lblMonthFee">Yuran Bulanan Pertama (RM)</label>
-            <input type="number" id="inMonthFee" step="0.01" min="0" value="0.00" oninput="renderPreview()">
-        </div>
-        <div class="fg">
-            <label>Keterangan Bulan Yuran</label>
-            <input type="text" id="inMonthLabel" value="Yuran Bulanan (Januari 2027)" oninput="renderPreview()">
-        </div>
-        <div class="fg">
-            <label>Caj Lain / Diskaun (RM)</label>
-            <input type="number" id="inOtherFee" step="0.01" value="0.00" oninput="renderPreview()">
-        </div>
-        <div class="fg">
-            <label>Keterangan Caj Lain / Diskaun</label>
-            <input type="text" id="inOtherLabel" placeholder="Contoh: Diskaun Pendaftaran Awal" oninput="renderPreview()">
-        </div>
-    </div>
-
-    <div class="settings-toggle" onclick="toggleBranchSettings()">
-        ⚙️ Tetapan Pautan Maps/Waze, No. Akaun Bank & Gambar QR Mengikut Cawangan (Klik untuk Ubah)
-    </div>
-    <div id="branchSettingsBox" class="settings-panel" style="display:none;">
-        <p style="font-size:12.5px; color:#78350F; margin:0 0 10px 0;">
-            Tetapan di bawah adalah khusus untuk cawangan yang dipilih sekarang (<strong id="cfgBranchTitle">Pengkalan</strong>). Gambar QR boleh dimuat naik terus daripada telefon/komputer anda.
-        </p>
-        <div class="grid-2">
-            <div class="fg full">
-                <label>Alamat Penuh Cawangan</label>
-                <input type="text" id="cfgAddress" oninput="renderPreview()">
-            </div>
-            <div class="fg">
-                <label>Pautan Google Maps (URL)</label>
-                <input type="url" id="cfgGmaps" placeholder="https://maps.google.com/..." oninput="renderPreview()">
-            </div>
-            <div class="fg">
-                <label>Pautan Waze (URL)</label>
-                <input type="url" id="cfgWaze" placeholder="https://waze.com/ul/..." oninput="renderPreview()">
-            </div>
-            <div class="fg">
-                <label>Nama Bank & No. Akaun</label>
-                <input type="text" id="cfgBankAcc" placeholder="Maybank: 5580 1234 5678" oninput="renderPreview()">
-            </div>
-            <div class="fg">
-                <label>Nama Pemegang Akaun</label>
-                <input type="text" id="cfgAccHolder" placeholder="PUSAT TUISYEN TERAJU DIDIK" oninput="renderPreview()">
-            </div>
-            <div class="fg full">
-                <label>Muat Naik Gambar DuitNow QR Cawangan Ini (JPG/PNG)</label>
-                <input type="file" id="cfgQrUpload" accept="image/*" onchange="handleQrUpload(this)">
-            </div>
-        </div>
-        <button type="button" class="btn-main btn-save-cfg" onclick="saveBranchConfig()">💾 Simpan Tetapan Cawangan Ini</button>
-    </div>
-
-    <div class="action-bar">
-        <button type="button" class="btn-main btn-pdf" onclick="saveAsPdf()">🖨️ Simpan Sebagai PDF / Cetak A4</button>
-        <a id="btnSendWaSlip" href="#" target="_blank" rel="noopener" class="btn-main btn-wa">💬 Hantar Ringkasan & Link Lokasi ke WhatsApp Penjaga</a>
-    </div>
+<div id="gateView" class="gate-box">
+    <img src="https://lh3.googleusercontent.com/d/1WlMIwoIseQSpgEN7-CjLmnIOInagk1o2" alt="Logo PTTD">
+    <h2 id="gateTitle">⏳ Membuka Slip Pengesahan Kelas...</h2>
+    <p id="gateDesc">Mengesahkan sesi staf daripada Portal Utama PTTD...</p>
+    <a id="gateLoginBtn" href="index.html" class="btn-main btn-pdf" style="display:none;width:100%;justify-content:center;">
+        🔐 Log Masuk Melalui Portal Utama Staf →
+    </a>
 </div>
 
-<!-- PAPARAN SLIP A4 -->
-<div class="a4-sheet" id="printableSlip">
-    <div class="doc-header">
-        <img src="https://lh3.googleusercontent.com/d/1WlMIwoIseQSpgEN7-CjLmnIOInagk1o2" class="doc-logo" alt="Logo PTTD">
-        <div class="doc-title">Slip Pengesahan Pendaftaran & Kemasukan Kelas</div>
-        <div style="font-size:9.5pt; color:#374151;">Pusat Tuisyen Teraju Didik (PTTD) — Sesi Akademik 2027</div>
-        <div class="doc-meta">
-            <span id="docRefNo">No. Rujukan: PTTD/2027/SLIP-001</span>
-            <span id="docIssueDate">Tarikh Dikeluarkan: -</span>
+<div id="appWorkspace" style="display:none;">
+    <div class="editor-wrapper">
+        <div class="top-nav">
+            <a href="index.html" class="btn-back">← Portal Utama Staf</a>
+            <span id="staffBadgeDisplay" class="staff-tag">Memuatkan Sesi Staf...</span>
         </div>
-    </div>
+        <h1>📄 Penjana Slip Pengesahan Kelas &amp; Yuran (Pelajar Baharu)</h1>
+        <p class="sub">Pilih pelajar dari rekod pendaftaran atau isi secara manual, kemudian simpan sebagai PDF untuk dihantar kepada penjaga.</p>
 
-    <table class="info-table">
-        <tr>
-            <td class="info-label">Nama Penuh Pelajar</td>
-            <td id="outName" style="font-weight:700; font-size:11pt;">-</td>
-        </tr>
-        <tr>
-            <td class="info-label">No. MyKad / MyKid</td>
-            <td id="outIc">-</td>
-        </tr>
-        <tr>
-            <td class="info-label">Tahun / Tingkatan</td>
-            <td id="outGrade">-</td>
-        </tr>
-        <tr>
-            <td class="info-label">Cawangan Pilihan & Lokasi</td>
-            <td>
-                <div id="outBranchName" style="font-weight:700; color:#1E3A8A;">-</div>
-                <div id="outBranchAddress" style="font-size:9.5pt; color:#374151; margin-top:2px;">-</div>
-                <div id="outMapLinks" class="map-links-wrap"></div>
-            </td>
-        </tr>
-        <tr>
-            <td class="info-label">Subjek Pilihan</td>
-            <td id="outSubjects" style="font-weight:600;">-</td>
-        </tr>
-        <tr>
-            <td class="info-label">Tarikh Mula Kelas</td>
-            <td id="outStartDate" style="font-weight:700; color:#059669;">-</td>
-        </tr>
-        <tr id="rowSchedule" style="display:none;">
-            <td class="info-label">Jadual / Masa Kelas</td>
-            <td>
-                <div id="outSchedule"></div>
-                <div id="outJadualPdfWrap" style="display:none;">
-                    <a id="outJadualPdfLink" href="#" target="_blank" rel="noopener" class="map-pill jadual-pill">📅 Lihat / Muat Turun Jadual Kelas Rasmi (PDF)</a>
-                    <div id="outJadualPdfText" class="jadual-url-text"></div>
+        <div class="section-bar">1. Auto-Isi Daripada Rekod Pendaftaran (Pilihan)</div>
+        <div class="grid-3">
+            <div class="fg">
+                <label>Cawangan</label>
+                <select id="dbBranch" onchange="filterDbStudents()">
+                    <option value="Pengkalan">Pengkalan</option>
+                    <option value="Pasir Puteh">Pasir Puteh</option>
+                    <option value="Online">Online</option>
+                </select>
+            </div>
+            <div class="fg">
+                <label>Tahun / Tingkatan</label>
+                <select id="dbGrade" onchange="filterDbStudents()">
+                    <option value="">-- Pilih Tahun / Tingkatan --</option>
+                </select>
+            </div>
+            <div class="fg">
+                <label>Pilih Nama Pelajar</label>
+                <select id="dbStudent" onchange="applySelectedStudent()">
+                    <option value="">-- Pilih pelajar --</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="section-bar">2. Butiran Pelajar, Cawangan &amp; Tarikh Mula Kelas</div>
+        <div class="grid-2">
+            <div class="fg">
+                <label>Nama Penuh Pelajar *</label>
+                <input type="text" id="inName" placeholder="Contoh: AHMAD RAYYAN BIN ALI" oninput="renderPreview()">
+            </div>
+            <div class="fg">
+                <label>No. MyKad / MyKid Pelajar *</label>
+                <input type="text" id="inIc" placeholder="Contoh: 140512085123" oninput="renderPreview()">
+            </div>
+            <div class="fg">
+                <label>Tahun / Tingkatan (Sesi 2027) *</label>
+                <input type="text" id="inGrade" placeholder="Contoh: Tahun 5 / Form 3" oninput="renderPreview()">
+            </div>
+            <div class="fg">
+                <label>Cawangan Pilihan *</label>
+                <select id="inBranch" onchange="onBranchChange()">
+                    <option value="Pengkalan">Cawangan Pengkalan</option>
+                    <option value="Pasir Puteh">Cawangan Pasir Puteh</option>
+                    <option value="Online">Kelas Online (Google Meet / Zoom)</option>
+                </select>
+            </div>
+            <div class="fg">
+                <label>Tarikh Mula Kelas *</label>
+                <input type="date" id="inStartDate" onchange="renderPreview()">
+            </div>
+            <div class="fg">
+                <label>Hari &amp; Masa Kelas / Jadual (Teks Manual)</label>
+                <input type="text" id="inSchedule" placeholder="Contoh: Setiap Isnin & Rabu (8.00 - 9.30 Malam)" oninput="renderPreview()">
+            </div>
+            <div class="fg full">
+                <label>Pautan PDF Jadual Kelas (Auto-tarik dari Google Drive jika sudah dijana)</label>
+                <div class="jadual-url-row">
+                    <input type="url" id="inJadualPdfUrl" placeholder="https://drive.google.com/file/d/..." oninput="renderPreview()">
+                    <a id="btnPreviewJadualPdf" href="#" target="_blank" rel="noopener" class="btn-open-pdf" style="display:none;">📄 Buka PDF</a>
                 </div>
-            </td>
-        </tr>
-    </table>
+                <div id="jadualUrlStatus" class="jadual-badge-none">Tiada pautan PDF jadual dipautkan lagi.</div>
+            </div>
+            <div class="fg full">
+                <label>Subjek Pilihan *</label>
+                <input type="text" id="inSubjects" placeholder="Contoh: Bahasa Melayu, Bahasa Inggeris, Matematik, Sains" oninput="renderPreview()">
+            </div>
+            <div class="fg">
+                <label>Nama Penjaga</label>
+                <input type="text" id="inGuardian" placeholder="Nama Ibu / Bapa / Penjaga" oninput="renderPreview()">
+            </div>
+            <div class="fg">
+                <label>No. WhatsApp Penjaga (Untuk Butang Hantar WA)</label>
+                <input type="text" id="inPhone" placeholder="Contoh: 0195702760" oninput="renderPreview()">
+            </div>
+        </div>
 
-    <div class="sec-heading">RINCIAN YURAN PENDAFTARAN & KEMASUKAN</div>
-    <table class="fee-table">
-        <thead>
+        <div class="section-bar">3. Rincian Yuran Kemasukan (RM)</div>
+        <div class="grid-3">
+            <div class="fg">
+                <label>Yuran Pendaftaran (RM)</label>
+                <input type="number" id="inRegFee" step="0.01" min="0" value="25.00" oninput="renderPreview()">
+            </div>
+            <div class="fg">
+                <label>Yuran Bahan / Modul (RM)</label>
+                <input type="number" id="inMatFee" step="0.01" min="0" value="35.00" oninput="renderPreview()">
+            </div>
+            <div class="fg">
+                <label id="lblMonthFee">Yuran Bulanan Pertama (RM)</label>
+                <input type="number" id="inMonthFee" step="0.01" min="0" value="0.00" oninput="renderPreview()">
+            </div>
+            <div class="fg">
+                <label>Keterangan Bulan Yuran</label>
+                <input type="text" id="inMonthLabel" value="Yuran Bulanan (Januari 2027)" oninput="renderPreview()">
+            </div>
+            <div class="fg">
+                <label>Caj Lain / Diskaun (RM)</label>
+                <input type="number" id="inOtherFee" step="0.01" value="0.00" oninput="renderPreview()">
+            </div>
+            <div class="fg">
+                <label>Keterangan Caj Lain / Diskaun</label>
+                <input type="text" id="inOtherLabel" placeholder="Contoh: Diskaun Pendaftaran Awal" oninput="renderPreview()">
+            </div>
+        </div>
+
+        <div class="settings-toggle" onclick="toggleBranchSettings()">
+            ⚙️ Tetapan Pautan Maps/Waze, No. Akaun Bank &amp; Gambar QR Mengikut Cawangan (Klik untuk Ubah)
+        </div>
+        <div id="branchSettingsBox" class="settings-panel" style="display:none;">
+            <p style="font-size:12.5px; color:#78350F; margin:0 0 10px 0;">
+                Tetapan di bawah adalah khusus untuk cawangan yang dipilih sekarang (<strong id="cfgBranchTitle">Pengkalan</strong>). Gambar QR boleh dimuat naik terus daripada telefon/komputer anda.
+            </p>
+            <div class="grid-2">
+                <div class="fg full">
+                    <label>Alamat Penuh Cawangan</label>
+                    <input type="text" id="cfgAddress" oninput="renderPreview()">
+                </div>
+                <div class="fg">
+                    <label>Pautan Google Maps (URL)</label>
+                    <input type="url" id="cfgGmaps" placeholder="https://maps.google.com/..." oninput="renderPreview()">
+                </div>
+                <div class="fg">
+                    <label>Pautan Waze (URL)</label>
+                    <input type="url" id="cfgWaze" placeholder="https://waze.com/ul/..." oninput="renderPreview()">
+                </div>
+                <div class="fg">
+                    <label>Nama Bank &amp; No. Akaun</label>
+                    <input type="text" id="cfgBankAcc" placeholder="Maybank: 5580 1234 5678" oninput="renderPreview()">
+                </div>
+                <div class="fg">
+                    <label>Nama Pemegang Akaun</label>
+                    <input type="text" id="cfgAccHolder" placeholder="PUSAT TUISYEN TERAJU DIDIK" oninput="renderPreview()">
+                </div>
+                <div class="fg full">
+                    <label>Muat Naik Gambar DuitNow QR Cawangan Ini (JPG/PNG)</label>
+                    <input type="file" id="cfgQrUpload" accept="image/*" onchange="handleQrUpload(this)">
+                </div>
+            </div>
+            <button type="button" class="btn-main btn-save-cfg" onclick="saveBranchConfig()">💾 Simpan Tetapan Cawangan Ini</button>
+        </div>
+
+        <div class="action-bar">
+            <button type="button" class="btn-main btn-pdf" onclick="saveAsPdf()">🖨️ Simpan Sebagai PDF / Cetak A4</button>
+            <a id="btnSendWaSlip" href="#" target="_blank" rel="noopener" class="btn-main btn-wa">💬 Hantar Ringkasan &amp; Link Lokasi ke WhatsApp Penjaga</a>
+        </div>
+    </div>
+
+    <!-- PAPARAN SLIP A4 -->
+    <div class="a4-sheet" id="printableSlip">
+        <div class="doc-header">
+            <img src="https://lh3.googleusercontent.com/d/1WlMIwoIseQSpgEN7-CjLmnIOInagk1o2" class="doc-logo" alt="Logo PTTD">
+            <div class="doc-title">Slip Pengesahan Pendaftaran &amp; Kemasukan Kelas</div>
+            <div style="font-size:9.5pt; color:#374151;">Pusat Tuisyen Teraju Didik (PTTD) — Sesi Akademik 2027</div>
+            <div class="doc-meta">
+                <span id="docRefNo">No. Rujukan: PTTD/2027/SLIP-001</span>
+                <span id="docIssueDate">Tarikh Dikeluarkan: -</span>
+            </div>
+        </div>
+
+        <table class="info-table">
             <tr>
-                <th>Perkara / Butiran Yuran</th>
-                <th class="amt">Jumlah (RM)</th>
+                <td class="info-label">Nama Penuh Pelajar</td>
+                <td id="outName" style="font-weight:700; font-size:11pt;">-</td>
             </tr>
-        </thead>
-        <tbody id="outFeeRows"></tbody>
-        <tfoot>
-            <tr class="fee-total-row">
-                <td>JUMLAH KESELURUHAN PERLU DIBAYAR</td>
-                <td class="amt" id="outTotalFee">RM 0.00</td>
+            <tr>
+                <td class="info-label">No. MyKad / MyKid</td>
+                <td id="outIc">-</td>
             </tr>
-        </tfoot>
-    </table>
+            <tr>
+                <td class="info-label">Tahun / Tingkatan</td>
+                <td id="outGrade">-</td>
+            </tr>
+            <tr>
+                <td class="info-label">Cawangan Pilihan &amp; Lokasi</td>
+                <td>
+                    <div id="outBranchName" style="font-weight:700; color:#1E3A8A;">-</div>
+                    <div id="outBranchAddress" style="font-size:9.5pt; color:#374151; margin-top:2px;">-</div>
+                    <div id="outMapLinks" class="map-links-wrap"></div>
+                </td>
+            </tr>
+            <tr>
+                <td class="info-label">Subjek Pilihan</td>
+                <td id="outSubjects" style="font-weight:600;">-</td>
+            </tr>
+            <tr>
+                <td class="info-label">Tarikh Mula Kelas</td>
+                <td id="outStartDate" style="font-weight:700; color:#059669;">-</td>
+            </tr>
+            <tr id="rowSchedule" style="display:none;">
+                <td class="info-label">Jadual / Masa Kelas</td>
+                <td>
+                    <div id="outSchedule"></div>
+                    <div id="outJadualPdfWrap" style="display:none;">
+                        <a id="outJadualPdfLink" href="#" target="_blank" rel="noopener" class="map-pill jadual-pill">📅 Lihat / Muat Turun Jadual Kelas Rasmi (PDF)</a>
+                        <div id="outJadualPdfText" class="jadual-url-text"></div>
+                    </div>
+                </td>
+            </tr>
+        </table>
 
-    <div class="sec-heading" style="border-radius:4px; margin-bottom:8px;">MAKLUMAT PEMBAYARAN (PINDAHAN BANK / DUITNOW QR)</div>
-    <div class="pay-box">
-        <div class="pay-details">
-            <h4 id="outPayBranchTitle">Akaun Rasmi Cawangan Pengkalan</h4>
-            <div class="acc-highlight">
-                <div><strong>Bank & No. Akaun:</strong> <span id="outBankAcc">-</span></div>
-                <div><strong>Nama Akaun:</strong> <span id="outAccHolder">-</span></div>
+        <div class="sec-heading">RINCIAN YURAN PENDAFTARAN &amp; KEMASUKAN</div>
+        <table class="fee-table">
+            <thead>
+                <tr>
+                    <th>Perkara / Butiran Yuran</th>
+                    <th class="amt">Jumlah (RM)</th>
+                </tr>
+            </thead>
+            <tbody id="outFeeRows"></tbody>
+            <tfoot>
+                <tr class="fee-total-row">
+                    <td>JUMLAH KESELURUHAN PERLU DIBAYAR</td>
+                    <td class="amt" id="outTotalFee">RM 0.00</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="sec-heading" style="border-radius:4px; margin-bottom:8px;">MAKLUMAT PEMBAYARAN (PINDAHAN BANK / DUITNOW QR)</div>
+        <div class="pay-box">
+            <div class="pay-details">
+                <h4 id="outPayBranchTitle">Akaun Rasmi Cawangan Pengkalan</h4>
+                <div class="acc-highlight">
+                    <div><strong>Bank &amp; No. Akaun:</strong> <span id="outBankAcc">-</span></div>
+                    <div><strong>Nama Akaun:</strong> <span id="outAccHolder">-</span></div>
+                </div>
+                <div style="font-size:9pt; color:#374151;">
+                    1. Sila masukkan <strong>Nama Penuh Pelajar</strong> pada ruangan rujukan (Reference) semasa membuat pindahan.<br>
+                    2. Hantar resit bayaran ke talian rasmi cawangan (<strong id="outBranchPhone">019-570 2760</strong>) untuk pengesahan &amp; pengeluaran resit rasmi PDF.
+                </div>
             </div>
-            <div style="font-size:9pt; color:#374151;">
-                1. Sila masukkan <strong>Nama Penuh Pelajar</strong> pada ruangan rujukan (Reference) semasa membuat pindahan.<br>
-                2. Hantar resit bayaran ke talian rasmi cawangan (<strong id="outBranchPhone">019-570 2760</strong>) untuk pengesahan & pengeluaran resit rasmi PDF.
+            <div class="qr-box" id="outQrContainer">
+                <img id="outQrImg" src="" alt="DuitNow QR">
+                <div class="qr-caption">Imbas DuitNow QR</div>
             </div>
         </div>
-        <div class="qr-box" id="outQrContainer">
-            <img id="outQrImg" src="" alt="DuitNow QR">
-            <div class="qr-caption">Imbas DuitNow QR</div>
+
+        <div class="notes-box">
+            <strong>Catatan Penting Kehadiran Hari Pertama:</strong><br>
+            1. Pelajar dimohon hadir 10 minit lebih awal sebelum kelas bermula dengan membawa alat tulis dan buku nota.<br>
+            2. Sekiranya terdapat sebarang pertanyaan mengenai jadual atau pertukaran subjek, sila hubungi pihak pentadbiran cawangan sebelum tarikh mula kelas.
         </div>
-    </div>
 
-    <div class="notes-box">
-        <strong>Catatan Penting Kehadiran Hari Pertama:</strong><br>
-        1. Pelajar dimohon hadir 10 minit lebih awal sebelum kelas bermula dengan membawa alat tulis dan buku nota.<br>
-        2. Sekiranya terdapat sebarang pertanyaan mengenai jadual atau pertukaran subjek, sila hubungi pihak pentadbiran cawangan sebelum tarikh mula kelas.
-    </div>
-
-    <div class="doc-footer">
-        <span id="outIssuedBy">Disediakan oleh: Pentadbiran PTTD</span>
-        <span>Dokumen janaan komputer — Sah tanpa tandatangan fizikal</span>
+        <div class="doc-footer">
+            <span id="outIssuedBy">Disediakan oleh: Pentadbiran PTTD</span>
+            <span>Dokumen janaan komputer — Sah tanpa tandatangan fizikal</span>
+        </div>
     </div>
 </div>
 
@@ -391,6 +409,12 @@ var DEFAULT_BRANCH_CONFIG = {
 var branchConfigs = {};
 var allStudentsList = [];
 var activeStaffName = 'Pentadbiran PTTD';
+
+function showBlockedGate(msg) {
+    document.getElementById('gateTitle').textContent = '🔒 Akses Terhad Staf PTTD';
+    document.getElementById('gateDesc').textContent = msg || 'Halaman ini hanya boleh diakses selepas log masuk melalui Portal Utama Staf.';
+    document.getElementById('gateLoginBtn').style.display = 'inline-flex';
+}
 
 function loadBranchConfigs() {
     branchConfigs = JSON.parse(JSON.stringify(DEFAULT_BRANCH_CONFIG));
@@ -493,7 +517,6 @@ function renderPreview() {
     document.getElementById('outSubjects').innerText = subjects;
     document.getElementById('outStartDate').innerText = startDate;
 
-    // Kemaskini paparan Jadual (Teks Manual & Pautan PDF Drive)
     var btnPreviewPdf = document.getElementById('btnPreviewJadualPdf');
     var statusEl = document.getElementById('jadualUrlStatus');
     var hasPdfUrl = jadualPdfUrl && jadualPdfUrl.indexOf('http') === 0;
@@ -558,7 +581,6 @@ function renderPreview() {
         qrCont.style.display = 'none';
     }
 
-    // Kemaskini butang WhatsApp
     var waPhone = phone.replace(/[^0-9]/g, '');
     if (waPhone.indexOf('0') === 0) waPhone = '6' + waPhone;
     var waMsg = "Assalamualaikum / Salam Sejahtera" + (guardian ? (" Tuan/Puan *" + guardian + "*") : "") + ",\n\n" +
@@ -589,19 +611,31 @@ function saveAsPdf() {
 function initDatabaseStudents() {
     var sId = '', sPin = '';
     try {
-        sId = sessionStorage.getItem('pttd_staff_id') || '';
-        sPin = sessionStorage.getItem('pttd_admin_pin') || '';
+        sId = localStorage.getItem('pttd_staff_id') || sessionStorage.getItem('pttd_staff_id') || '';
+        sPin = localStorage.getItem('pttd_admin_pin') || sessionStorage.getItem('pttd_admin_pin') || '';
     } catch (e) {}
 
-    if (!sId || !sPin) {
-        document.getElementById('staffBadgeDisplay').innerText = 'Mod Manual (Log masuk di Portal Utama untuk auto-isi)';
+    if (!sPin) {
+        showBlockedGate('Sila log masuk melalui Portal Utama Staf terlebih dahulu untuk menggunakan Penjana Slip Pengesahan Kelas.');
         return;
     }
 
     fetch(FEE_SCRIPT_URL + '?action=adminInit&staffId=' + encodeURIComponent(sId) + '&pin=' + encodeURIComponent(sPin))
     .then(function(res) { return res.json(); })
     .then(function(data) {
-        if (!data.success) return;
+        if (!data.success) {
+            try {
+                localStorage.removeItem('pttd_staff_id');
+                localStorage.removeItem('pttd_admin_pin');
+                sessionStorage.removeItem('pttd_staff_id');
+                sessionStorage.removeItem('pttd_admin_pin');
+            } catch (e) {}
+            showBlockedGate(data.message || 'Sesi log masuk tidak sah atau telah tamat.');
+            return;
+        }
+        document.getElementById('gateView').style.display = 'none';
+        document.getElementById('appWorkspace').style.display = 'block';
+
         activeStaffName = data.staff.name.toUpperCase() + ' (' + data.staff.initial + ')';
         document.getElementById('staffBadgeDisplay').innerText = '👤 ' + activeStaffName;
         document.getElementById('outIssuedBy').innerText = 'Disediakan oleh: ' + activeStaffName;
@@ -612,6 +646,9 @@ function initDatabaseStudents() {
             var opt = document.createElement('option'); opt.value = g; opt.textContent = g;
             gradeSel.appendChild(opt);
         });
+    })
+    .catch(function(err) {
+        showBlockedGate('Ralat sambungan pelayan: ' + err.message);
     });
 }
 

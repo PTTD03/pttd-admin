@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Penjana Jadual Kelas &amp; Pengesahan | Pusat Tuisyen Teraju Didik 2027</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0F2544;
+      --navy-light: #1E3A8A;
+      --gold: #D97706;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --border: #CBD5E1;
+      --text: #0F172A;
+      --muted: #475569;
+      --green: #059669;
+      --red: #DC2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* TOP BAR */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 37, 68, 0.2);
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 12px; }
+    .topbar-brand img { height: 42px; border-radius: 6px; background: #fff; padding: 3px; }
+    .topbar-title { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
+    .topbar-sub { font-size: 12px; opacity: 0.85; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* BUTTONS */
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--navy-light); }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-gold:hover:not(:disabled) { background: #B45309; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover:not(:disabled) { background: #047857; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { background: #F8FAFC; border-color: var(--navy); }
+    .btn-ghost { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.24); }
+    .btn-danger { background: #FEE2E2; color: var(--red); border: 1px solid #FECACA; }
+    .btn-danger:hover:not(:disabled) { background: #FECACA; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    /* LOGIN SCREEN */
+    .login-wrap {
+      max-width: 420px;
+      margin: 70px auto;
+      background: #fff;
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .login-wrap img { max-width: 240px; margin-bottom: 14px; }
+    .login-wrap h2 { margin: 0 0 6px; font-size: 20px; color: var(--navy); }
+    .login-wrap p { margin: 0 0 20px; font-size: 13px; color: var(--muted); }
+    .pin-input {
+      width: 100%;
+      padding: 13px;
+      font-size: 20px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 6px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .pin-input:focus { outline: none; border-color: var(--navy); }
+
+    /* LAYOUT */
+    .container {
+      max-width: 1360px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #E2E8F0;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 15px; font-weight: 800; color: var(--navy); margin: 0; }
+
+    /* FORM CONTROLS */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: #fff;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--navy);
+    }
+
+    /* MODE TABS */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #E2E8F0;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      gap: 4px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    /* STUDENT INFO BANNER */
+    .stu-banner {
+      background: #EFF6FF;
+      border: 1.5px solid #BFDBFE;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .stu-banner strong { color: var(--navy); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #DBEAFE;
+      color: #1E3A8A;
+    }
+
+    /* SLOT ROWS */
+    .slot-item {
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      position: relative;
+    }
+    .slot-item.clash {
+      border-color: var(--red);
+      background: #FEF2F2;
+    }
+    .clash-alert {
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    /* PREVIEW A4 */
+    .a4-preview {
+      background: #fff;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 26px 28px;
+      color: #0F172A;
+    }
+    .a4-header {
+      text-align: center;
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .a4-header img {
+      max-width: 440px;
+      width: 100%;
+      height: auto;
+      margin: 0 auto 8px;
+      display: block;
+    }
+    .a4-doc-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      margin: 4px 0 2px;
+    }
+    .a4-doc-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .a4-meta {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+    }
+    .a4-meta td {
+      padding: 5px 8px;
+      border: 1px solid #CBD5E1;
+    }
+    .a4-meta td.lbl {
+      background: #F8FAFC;
+      font-weight: 700;
+      width: 24%;
+      color: var(--navy);
+    }
+    .a4-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 8px;
+    }
+    .a4-table th {
+      background: var(--navy);
+      color: #fff;
+      padding: 8px 10px;
+      text-align: left;
+      border: 1px solid var(--navy);
+      font-weight: 700;
+    }
+    .a4-table td {
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      vertical-align: top;
+    }
+    .a4-table tr:nth-child(even) td { background: #F8FAFC; }
+    .a4-footer {
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px dashed #94A3B8;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 960px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal-head {
+      padding: 16px 20px;
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+    }
+    .modal-foot {
+      padding: 12px 20px;
+      border-top: 1px solid #E2E8F0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: #F8FAFC;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      z-index: 1200;
+      display: none;
+    }
+
+    /* PRINT A4 */
+    @media print {
+      body { background: #fff; }
+      .topbar, .left-panel, .no-print, .toast, .modal-backdrop { display: none !important; }
+      .container { display: block; max-width: 100%; margin: 0; padding: 0; }
+      .right-panel { border: none; box-shadow: none; padding: 0; }
+      .a4-preview { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <div class="topbar no-print" id="topbar" style="display:none;">
+    <div class="topbar-brand">
+      <img src="https://lh3.googleusercontent.com/d/1WlMIwoIseQSpgEN7-CjLmnIOInagk1o2" alt="Logo PTTD">
+      <div>
+        <div class="topbar-title">PENJANA JADUAL KELAS &amp; PENGESAHAN</div>
+        <div class="topbar-sub" id="staffLabel">Pusat Tuisyen Teraju Didik 2027</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" onclick="openMasterModal()">⚙️ Urus Master Jadual</button>
+      <button class="btn btn-ghost" onclick="loadSystemData(true)">🔄 Refresh Data</button>
+      <button class="btn btn-ghost" onclick="logoutStaff()">Log Keluar</button>
+    </div>
+  </div>
+
+  <!-- LOGIN VIEW -->
+  <div class="login-wrap" id="loginView">
+    <img src="https://lh3.googleusercontent.com/d/1WlMIwoIseQSpgEN7-CjLmnIOInagk1o2" alt="Logo PTTD">
+    <h2>Portal Penjana Jadual Kelas</h2>
+    <p>Masukkan PIN Staf untuk menarik senarai pelajar &amp; jadual induk dari sistem yuran.</p>
+    <input type="password" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" onkeydown="if(event.key==='Enter') loginStaff()" />
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" id="loginBtn" onclick="loginStaff()">Masuk Sistem Jadual</button>
+    <div id="loginError" style="color:var(--red);font-size:12.5px;font-weight:700;margin-top:10px;"></div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="container" id="mainView" style="display:none;">
+
+    <!-- PANEL KIRI: KAWALAN & PILIHAN -->
+    <div class="card left-panel no-print">
+      <div class="card-header">
+        <h3 class="card-title">1. Pilihan Pelajar &amp; Tetapan Jadual</h3>
+        <span class="badge" id="studentCountBadge">0 Pelajar</span>
+      </div>
+
+      <!-- MODE SWITCH -->
+      <div class="mode-switch">
+        <button class="mode-btn active" id="modeWeeklyBtn" onclick="setScheduleMode('weekly')">📅 Jadual Mingguan Tetap</button>
+        <button class="mode-btn" id="modeExamBtn" onclick="setScheduleMode('exam')">📝 Jadual Khas / Peperiksaan</button>
+      </div>
+
+      <!-- STEP 1: BRANCH -> LEVEL -> STUDENT -->
+      <div class="grid-3">
+        <div class="field">
+          <label>Cawangan Utama</label>
+          <select id="branchFilter" onchange="onFilterChange()"></select>
+        </div>
+        <div class="field">
+          <label>Tahun / Tingkatan</label>
+          <select id="levelFilter" onchange="onFilterChange()"></select>
+        </div>
+        <div class="field">
+          <label>Pilih Pelajar (atau Taip Manual)</label>
+          <select id="studentSelect" onchange="onStudentSelect()">
+            <option value="">-- Pilih Pelajar --</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Nama Penuh Pelajar</label>
+          <input type="text" id="studentNameInput" placeholder="Contoh: AHMAD DANISH BIN ALI" oninput="renderPreview()" />
+        </div>
+        <div class="field">
+          <label>No. Rujukan Surat / Slip</label>
+          <input type="text" id="refNoInput" value="PTTD/JW/2027/001" oninput="renderPreview()" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label id="effectiveDateLabelTitle">Tarikh Mula Berkuat Kuasa</label>
+          <input type="date" id="effectiveDateInput" onchange="renderPreview()" />
+        </div>
+        <div class="field">
+          <label>Mod Kelas Pelajar</label>
+          <select id="studentModeSelect" onchange="reapplyMasterSlotsForStudent()">
+            <option value="Regular">Regular (Kelas Biasa)</option>
+            <option value="Small Group">Small Group (Kumpulan Kecil)</option>
+            <option value="Personal">Personal (One-to-One)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- INFO SUBJEK PELAJAR DARI REKOD YURAN -->
+      <div class="stu-banner" id="studentBanner" style="display:none;">
+        <div><strong>Subjek Aktif (Rekod Yuran):</strong> <span id="stuActiveSubjectsText">-</span></div>
+        <div style="margin-top:4px;font-size:12px;color:var(--muted);">
+          No. MyKad: <span id="stuIcText">-</span> &nbsp;|&nbsp; Status: <span id="stuStatusText">-</span>
+        </div>
+      </div>
+
+      <!-- SENARAI SLOT JADUAL -->
+      <div class="card-header" style="margin-top:16px;">
+        <h3 class="card-title">2. Slot Subjek &amp; Masa Kelas</h3>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="reapplyMasterSlotsForStudent()">⚡ Auto-Isi Master Jadual</button>
+          <button class="btn btn-primary btn-sm" onclick="addSlotRow()">+ Tambah Slot</button>
+        </div>
+      </div>
+
+      <div id="slotsContainer"></div>
+
+      <div class="field" style="margin-top:12px;">
+        <label>Catatan Tambahan Pada Slip (Pilihan)</label>
+        <textarea id="extraNoteInput" rows="2" placeholder="Contoh: Sila hadir 10 minit awal sebelum kelas bermula." oninput="renderPreview()"></textarea>
+      </div>
+    </div>
+
+    <!-- PANEL KANAN: PRATONTON A4 & TINDAKAN -->
+    <div class="card right-panel">
+      <div class="card-header no-print">
+        <h3 class="card-title">Pratonton Pengesahan Jadual (A4)</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-green btn-sm" onclick="copyWhatsAppText()">💬 Salin WhatsApp</button>
+          <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Cetak / PDF</button>
+          <button class="btn btn-gold btn-sm" id="saveCloudBtn" onclick="saveStudentScheduleToCloud()">☁️ Simpan Rekod &amp; Drive</button>
+        </div>
+      </div>
+
+      <div class="a4-preview" id="a4PreviewArea">
+        <div class="a4-header">
+          <img src="https://lh3.googleusercontent.com/d/1WlMIwoIseQSpgEN7-CjLmnIOInagk1o2" alt="Header PTTD">
+          <div class="a4-doc-title" id="previewDocTitle">JADUAL KELAS &amp; PENGESAHAN PENDAFTARAN SESI 2027</div>
+          <div class="a4-doc-sub">Pusat Tuisyen Teraju Didik • Pengkalan &amp; Pasir Puteh, Ipoh</div>
+        </div>
+
+        <table class="a4-meta">
+          <tr>
+            <td class="lbl">Nama Pelajar</td>
+            <td id="pvName" style="font-weight:700;">-</td>
+            <td class="lbl">No. Rujukan</td>
+            <td id="pvRef">PTTD/JW/2027/001</td>
+          </tr>
+          <tr>
+            <td class="lbl">Tahun / Tingkatan</td>
+            <td id="pvLevel">-</td>
+            <td class="lbl" id="pvDateLbl">Tarikh Kuat Kuasa</td>
+            <td id="pvDate">-</td>
+          </tr>
+          <tr>
+            <td class="lbl">Cawangan</td>
+            <td id="pvBranch">-</td>
+            <td class="lbl">Format Kelas</td>
+            <td id="pvMode">Regular</td>
+          </tr>
+        </table>
+
+        <table class="a4-table" id="previewScheduleTable">
+          <thead id="previewTableHead"></thead>
+          <tbody id="previewTableBody"></tbody>
+        </table>
+
+        <div class="a4-footer" id="previewFooterNote"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MASTER JADUAL -->
+  <div class="modal-backdrop" id="masterModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong style="font-size:15px;">⚙️ Pengurusan Master Jadual (Disimpan ke Google Sheets: JadualInduk)</strong>
+        <button class="btn btn-ghost btn-sm" onclick="closeMasterModal()">✕ Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="masterFilterBranch" onchange="renderMasterTable()" style="padding:7px 10px;border-radius:7px;border:1px solid var(--border);">
+              <option value="ALL">Semua Cawangan</option>
+              <option value="Pengkalan">Pengkalan</option>
+              <option value="Pasir Puteh">Pasir Puteh</option>
+              <option value="Online">Online</option>
+            </select>
+            <select id="masterFilterLevel" onchange="renderMasterTable()" style="padding:7px 10px;border-radius:7px;border:1px solid var(--border);">
+              <option value="ALL">Semua Tahap</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="addMasterRow()">+ Tambah Slot Master</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="a4-table" style="font-size:12px;">
+            <thead>
+              <tr>
+                <th>Cawangan</th>
+                <th>Tahun/Tingkatan</th>
+                <th>Subjek</th>
+                <th>Mod</th>
+                <th>Hari</th>
+                <th>Mula</th>
+                <th>Tamat</th>
+                <th>Padam</th>
+              </tr>
+            </thead>
+            <tbody id="masterTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeMasterModal()">Batal</button>
+        <button class="btn btn-green" id="saveMasterBtn" onclick="saveMasterToSheets()">💾 Simpan Master Jadual ke Google Sheets</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwxKWDGDhJFLzv5bnsg76ZqgDaDJ0yvt0W7jIFr_fNLFZ5Vtrb525xySnrowk8lz2c/exec';
+
+    const DAYS_ORDER = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'];
+    const ALL_BRANCHES = ['Pengkalan', 'Pasir Puteh', 'Online'];
+    const ALL_LEVELS = ['Membaca', 'Tahun 3', 'Tahun 4', 'Tahun 5', 'Tahun 6', 'Form 1', 'Form 2', 'Form 3', 'Form 4', 'Form 5', 'Lain-lain'];
+
+    let currentPin = '';
+    let staffInfo = null;
+    let allStudents = [];
+    let subjectConfig = {};
+    let masterJadual = [];
+    let scheduleMode = 'weekly';
+    let currentSlots = [];
+    let selectedStudentObj = null;
+
+    (function initDefaultDate() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('effectiveDateInput').value = today;
+      const mLvl = document.getElementById('masterFilterLevel');
+      ALL_LEVELS.forEach(l => {
+        const opt = document.createElement('option');
+        opt.value = l; opt.textContent = l;
+        mLvl.appendChild(opt);
+      });
+    })();
+
+    function showToast(msg) {
+      const t = document.getElementById('toastBox');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3500);
+    }
+
+    async function loginStaff() {
+      const pin = document.getElementById('pinInput').value.trim();
+      const errEl = document.getElementById('loginError');
+      errEl.textContent = '';
+      if (!pin) { errEl.textContent = 'Sila masukkan PIN staf.'; return; }
+
+      currentPin = pin;
+      await loadSystemData(false);
+    }
+
+    async function loadSystemData(forceRefresh) {
+      const btn = document.getElementById('loginBtn');
+      const errEl = document.getElementById('loginError');
+      if (btn) { btn.disabled = true; btn.textContent = 'Memuatkan Data...'; }
+
+      try {
+        const url = `${SCRIPT_URL}?action=jadualInit&pin=${encodeURIComponent(currentPin)}${forceRefresh ? '&refresh=1' : ''}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (!data.success) {
+          if (errEl) errEl.textContent = data.message || 'Gagal log masuk.';
+          if (btn) { btn.disabled = false; btn.textContent = 'Masuk Sistem Jadual'; }
+          return;
+        }
+
+        staffInfo = data.staff;
+        allStudents = data.students || [];
+        subjectConfig = data.subjectConfig || {};
+        masterJadual = data.masterJadual || [];
+
+        document.getElementById('loginView').style.display = 'none';
+        document.getElementById('topbar').style.display = 'flex';
+        document.getElementById('mainView').style.display = 'grid';
+        document.getElementById('staffLabel').textContent = `Staf: ${staffInfo.name} (${staffInfo.initial}) • Sesi 2027`;
+
+        populateFilters();
+        if (currentSlots.length === 0) addSlotRow();
+        renderPreview();
+        if (forceRefresh) showToast('Data berjaya dikemas kini dari Google Sheets.');
+      } catch (e) {
+        if (errEl) errEl.textContent = 'Ralat sambungan pelayan: ' + e.message;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Masuk Sistem Jadual'; }
+      }
+    }
+
+    function logoutStaff() {
+      currentPin = '';
+      staffInfo = null;
+      document.getElementById('pinInput').value = '';
+      document.getElementById('loginView').style.display = 'block';
+      document.getElementById('topbar').style.display = 'none';
+      document.getElementById('mainView').style.display = 'none';
+    }
+
+    function populateFilters() {
+      const bSel = document.getElementById('branchFilter');
+      const lSel = document.getElementById('levelFilter');
+      const prevB = bSel.value;
+      const prevL = lSel.value;
+
+      bSel.innerHTML = '';
+      (staffInfo.branches || ALL_BRANCHES).forEach(b => {
+        const opt = document.createElement('option');
+        opt.value = b; opt.textContent = b;
+        bSel.appendChild(opt);
+      });
+      if (prevB) bSel.value = prevB;
+
+      lSel.innerHTML = '';
+      ALL_LEVELS.forEach(l => {
+        const opt = document.createElement('option');
+        opt.value = l; opt.textContent = l;
+        lSel.appendChild(opt);
+      });
+      lSel.value = prevL || 'Form 4';
+
+      onFilterChange();
+    }
+
+    function onFilterChange() {
+      const branch = document.getElementById('branchFilter').value;
+      const level = document.getElementById('levelFilter').value;
+      const sSel = document.getElementById('studentSelect');
+
+      const filtered = allStudents
+        .filter(s => s.branchSelect === branch && s.grade2027 === level)
+        .sort((a, b) => a.studentName.localeCompare(b.studentName));
+
+      document.getElementById('studentCountBadge').textContent = `${filtered.length} Pelajar`;
+      sSel.innerHTML = '<option value="">-- Pilih Pelajar / Taip Manual --</option>';
+      filtered.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.icNumber;
+        opt.textContent = `${s.studentName.toUpperCase()} (${(s.activeSubjectsArray || []).length} Subjek)`;
+        sSel.appendChild(opt);
+      });
+
+      selectedStudentObj = null;
+      document.getElementById('studentBanner').style.display = 'none';
+      renderPreview();
+    }
+
+    function onStudentSelect() {
+      const ic = document.getElementById('studentSelect').value;
+      if (!ic) {
+        selectedStudentObj = null;
+        document.getElementById('studentBanner').style.display = 'none';
+        renderPreview();
+        return;
+      }
+
+      const stu = allStudents.find(s => s.icNumber === ic);
+      if (!stu) return;
+      selectedStudentObj = stu;
+
+      document.getElementById('studentNameInput').value = stu.studentName.toUpperCase();
+      const modeMap = (stu.classFormat === 'Small Group' || stu.classFormat === 'Personal') ? stu.classFormat : 'Regular';
+      document.getElementById('studentModeSelect').value = modeMap;
+
+      const banner = document.getElementById('studentBanner');
+      banner.style.display = 'block';
+      document.getElementById('stuActiveSubjectsText').textContent = stu.selectedSubjects || 'Tiada subjek aktif';
+      document.getElementById('stuIcText').textContent = stu.icNumber;
+      document.getElementById('stuStatusText').textContent = stu.studentStatus;
+
+      reapplyMasterSlotsForStudent();
+    }
+
+    function reapplyMasterSlotsForStudent() {
+      const branch = document.getElementById('branchFilter').value;
+      const level = document.getElementById('levelFilter').value;
+      const mode = document.getElementById('studentModeSelect').value;
+      const subjs = selectedStudentObj ? (selectedStudentObj.activeSubjectsArray || []) : [];
+
+      if (subjs.length === 0) {
+        showToast('Tiada subjek aktif dikesan pada pelajar ini. Anda boleh tambah slot secara manual.');
+        renderPreview();
+        return;
+      }
+
+      const generated = [];
+      subjs.forEach(subj => {
+        const matches = masterJadual.filter(m =>
+          m.branch === branch &&
+          m.level === level &&
+          m.subject.toLowerCase() === subj.toLowerCase() &&
+          (m.mode === mode || !m.mode)
+        );
+
+        if (matches.length > 0) {
+          matches.forEach(m => {
+            generated.push({
+              subject: subj,
+              day: m.day || 'Isnin',
+              specificDate: '',
+              startTime: m.startTime || '20:00',
+              endTime: m.endTime || '21:30',
+              branch: m.branch || branch
+            });
+          });
+        } else {
+          generated.push({
+            subject: subj,
+            day: 'Isnin',
+            specificDate: '',
+            startTime: '20:00',
+            endTime: '21:30',
+            branch: branch
+          });
+        }
+      });
+
+      currentSlots = generated;
+      renderSlotsEditor();
+      renderPreview();
+      showToast('Slot subjek dijana berdasarkan Master Jadual.');
+    }
+
+    function setScheduleMode(mode) {
+      scheduleMode = mode;
+      document.getElementById('modeWeeklyBtn').classList.toggle('active', mode === 'weekly');
+      document.getElementById('modeExamBtn').classList.toggle('active', mode === 'exam');
+      document.getElementById('effectiveDateLabelTitle').textContent =
+        mode === 'exam' ? 'Tarikh Mula Program / Bengkel' : 'Tarikh Mula Berkuat Kuasa';
+      renderSlotsEditor();
+      renderPreview();
+    }
+
+    function addSlotRow() {
+      const branch = document.getElementById('branchFilter').value || 'Pengkalan';
+      currentSlots.push({
+        subject: 'Matematik',
+        day: 'Isnin',
+        specificDate: document.getElementById('effectiveDateInput').value || '',
+        startTime: '20:00',
+        endTime: '21:30',
+        branch: branch
+      });
+      renderSlotsEditor();
+      renderPreview();
+    }
+
+    function removeSlotRow(idx) {
+      currentSlots.splice(idx, 1);
+      renderSlotsEditor();
+      renderPreview();
+    }
+
+    function updateSlotField(idx, key, val) {
+      currentSlots[idx][key] = val;
+      if (key === 'specificDate' && val) {
+        const d = new Date(val + 'T12:00:00');
+        const malayDays = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+        currentSlots[idx].day = malayDays[d.getDay()];
+      }
+      renderSlotsEditor();
+      renderPreview();
+    }
+
+    function detectSlotClashes() {
+      const clashMap = {};
+      for (let i = 0; i < currentSlots.length; i++) {
+        for (let j = i + 1; j < currentSlots.length; j++) {
+          const a = currentSlots[i], b = currentSlots[j];
+          const sameDayOrDate = scheduleMode === 'exam'
+            ? (a.specificDate && b.specificDate && a.specificDate === b.specificDate)
+            : (a.day === b.day);
+          if (sameDayOrDate && a.startTime < b.endTime && b.startTime < a.endTime) {
+            clashMap[i] = `Pertindihan masa dengan ${b.subject} (${b.startTime} - ${b.endTime})`;
+            clashMap[j] = `Pertindihan masa dengan ${a.subject} (${a.startTime} - ${a.endTime})`;
+          }
+        }
+      }
+      return clashMap;
+    }
+
+    function renderSlotsEditor() {
+      const container = document.getElementById('slotsContainer');
+      const clashes = detectSlotClashes();
+      container.innerHTML = '';
+
+      if (currentSlots.length === 0) {
+        container.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:10px 0;">Tiada slot jadual. Klik "+ Tambah Slot" di atas.</div>';
+        return;
+      }
+
+      currentSlots.forEach((slot, idx) => {
+        const isClash = Boolean(clashes[idx]);
+        const div = document.createElement('div');
+        div.className = 'slot-item' + (isClash ? ' clash' : '');
+
+        const dayOrDateField = scheduleMode === 'exam'
+          ? `<div class="field" style="margin:0;">
+               <label>Tarikh Khas</label>
+               <input type="date" value="${slot.specificDate || ''}" onchange="updateSlotField(${idx}, 'specificDate', this.value)" />
+             </div>`
+          : `<div class="field" style="margin:0;">
+               <label>Hari</label>
+               <select onchange="updateSlotField(${idx}, 'day', this.value)">
+                 ${DAYS_ORDER.map(d => `<option value="${d}" ${slot.day === d ? 'selected' : ''}>${d}</option>`).join('')}
+               </select>
+             </div>`;
+
+        div.innerHTML = `
+          <div class="grid-3" style="margin-bottom:8px;">
+            <div class="field" style="margin:0;">
+              <label>Subjek</label>
+              <input type="text" value="${slot.subject}" oninput="updateSlotField(${idx}, 'subject', this.value)" />
+            </div>
+            ${dayOrDateField}
+            <div class="field" style="margin:0;">
+              <label>Cawangan Slot</label>
+              <select onchange="updateSlotField(${idx}, 'branch', this.value)">
+                ${ALL_BRANCHES.map(b => `<option value="${b}" ${slot.branch === b ? 'selected' : ''}>${b}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;">
+            <div class="field" style="margin:0;">
+              <label>Masa Mula</label>
+              <input type="time" value="${slot.startTime}" onchange="updateSlotField(${idx}, 'startTime', this.value)" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label>Masa Tamat</label>
+              <input type="time" value="${slot.endTime}" onchange="updateSlotField(${idx}, 'endTime', this.value)" />
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="removeSlotRow(${idx})" title="Padam slot">🗑️</button>
+          </div>
+          ${isClash ? `<div class="clash-alert">⚠️ ${clashes[idx]}</div>` : ''}
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function getSortedSlots() {
+      return currentSlots.slice().sort((a, b) => {
+        if (scheduleMode === 'exam' && a.specificDate !== b.specificDate) {
+          return (a.specificDate || '').localeCompare(b.specificDate || '');
+        }
+        const dA = DAYS_ORDER.indexOf(a.day);
+        const dB = DAYS_ORDER.indexOf(b.day);
+        if (dA !== dB) return dA - dB;
+        return (a.startTime || '').localeCompare(b.startTime || '');
+      });
+    }
+
+    function formatTime12h(t24) {
+      if (!t24) return '-';
+      const [hStr, mStr] = t24.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${mStr} ${ampm}`;
+    }
+
+    function formatMalayDateDisplay(iso) {
+      if (!iso) return '-';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function renderPreview() {
+      const name = document.getElementById('studentNameInput').value.trim().toUpperCase() || '-';
+      const ref = document.getElementById('refNoInput').value.trim() || '-';
+      const level = document.getElementById('levelFilter').value || '-';
+      const dateVal = document.getElementById('effectiveDateInput').value;
+      const mode = document.getElementById('studentModeSelect').value;
+      const extraNote = document.getElementById('extraNoteInput').value.trim();
+
+      const sorted = getSortedSlots();
+      const uniqueBranches = [...new Set(sorted.map(s => s.branch).filter(Boolean))];
+      const multiBranch = uniqueBranches.length > 1;
+      const branchSummary = uniqueBranches.length > 0 ? uniqueBranches.join(' & ') : document.getElementById('branchFilter').value;
+
+      document.getElementById('previewDocTitle').textContent =
+        scheduleMode === 'exam'
+          ? 'JADUAL KELAS INTENSIF / BENGKEL KHAS SESI 2027'
+          : 'JADUAL KELAS & PENGESAHAN PENDAFTARAN SESI 2027';
+
+      document.getElementById('pvName').textContent = name;
+      document.getElementById('pvRef').textContent = ref;
+      document.getElementById('pvLevel').textContent = level;
+      document.getElementById('pvDateLbl').textContent = scheduleMode === 'exam' ? 'Tarikh Mula' : 'Tarikh Kuat Kuasa';
+      document.getElementById('pvDate').textContent = formatMalayDateDisplay(dateVal);
+      document.getElementById('pvBranch').textContent = branchSummary;
+      document.getElementById('pvMode').textContent = mode;
+
+      const thead = document.getElementById('previewTableHead');
+      const tbody = document.getElementById('previewTableBody');
+
+      const dayColHeader = scheduleMode === 'exam' ? 'Tarikh &amp; Hari' : 'Hari';
+      thead.innerHTML = `
+        <tr>
+          <th style="width:24%;">${dayColHeader}</th>
+          <th style="width:28%;">Masa Kelas</th>
+          <th>Subjek</th>
+          ${multiBranch ? '<th style="width:20%;">Cawangan</th>' : ''}
+        </tr>
+      `;
+
+      if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${multiBranch ? 4 : 3}" style="text-align:center;color:#64748B;">Tiada slot jadual dimasukkan.</td></tr>`;
+      } else {
+        tbody.innerHTML = sorted.map(s => {
+          const dayCell = scheduleMode === 'exam' && s.specificDate
+            ? `<strong>${formatMalayDateDisplay(s.specificDate)}</strong><br><span style="font-size:11px;color:#475569;">(${s.day})</span>`
+            : `<strong>${s.day}</strong>`;
+          return `
+            <tr>
+              <td>${dayCell}</td>
+              <td>${formatTime12h(s.startTime)} – ${formatTime12h(s.endTime)}</td>
+              <td><strong>${s.subject}</strong></td>
+              ${multiBranch ? `<td>${s.branch}</td>` : ''}
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const defaultNote = '• Sila hadir 5–10 minit lebih awal sebelum kelas bermula.<br>• Sebarang pertukaran slot atau ketidakhadiran hendaklah dimaklumkan kepada pihak pentadbiran terlebih dahulu.';
+      document.getElementById('previewFooterNote').innerHTML =
+        (extraNote ? `<strong>Catatan Khas:</strong> ${extraNote}<br>` : '') + defaultNote;
+    }
+
+    function copyWhatsAppText() {
+      const name = document.getElementById('studentNameInput').value.trim().toUpperCase() || 'PELAJAR';
+      const level = document.getElementById('levelFilter').value;
+      const dateStr = formatMalayDateDisplay(document.getElementById('effectiveDateInput').value);
+      const sorted = getSortedSlots();
+      const uniqueBranches = [...new Set(sorted.map(s => s.branch).filter(Boolean))];
+      const multiBranch = uniqueBranches.length > 1;
+
+      let lines = [
+        `*PENGESAHAN JADUAL KELAS — PUSAT TUISYEN TERAJU DIDIK*`,
+        ``,
+        `Nama Pelajar: *${name}*`,
+        `Tahap: *${level}*`,
+        `Cawangan: *${uniqueBranches.join(' & ') || '-'}*`,
+        `Berkuat Kuasa: *${dateStr}*`,
+        ``,
+        `*Butiran Jadual Kelas:*`
+      ];
+
+      sorted.forEach((s, idx) => {
+        const dayPart = (scheduleMode === 'exam' && s.specificDate)
+          ? `${formatMalayDateDisplay(s.specificDate)} (${s.day})`
+          : s.day;
+        const brPart = multiBranch ? ` [${s.branch}]` : '';
+        lines.push(`${idx + 1}. *${s.subject}* — ${dayPart}, ${formatTime12h(s.startTime)} - ${formatTime12h(s.endTime)}${brPart}`);
+      });
+
+      const extra = document.getElementById('extraNoteInput').value.trim();
+      if (extra) lines.push(``, `Catatan: ${extra}`);
+      lines.push(``, `Terima kasih atas kepercayaan tuan/puan kepada Pusat Tuisyen Teraju Didik.`);
+
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        showToast('Teks jadual WhatsApp berjaya disalin!');
+      });
+    }
+
+    async function saveStudentScheduleToCloud() {
+      const name = document.getElementById('studentNameInput').value.trim();
+      if (!name) { showToast('Sila masukkan nama pelajar terlebih dahulu.'); return; }
+
+      const btn = document.getElementById('saveCloudBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+
+      const sorted = getSortedSlots();
+      const uniqueBranches = [...new Set(sorted.map(s => s.branch).filter(Boolean))];
+
+      const payload = {
+        action: 'saveStudentJadual',
+        pin: currentPin,
+        refNo: document.getElementById('refNoInput').value.trim(),
+        studentName: name,
+        icNumber: selectedStudentObj ? selectedStudentObj.icNumber : '',
+        level: document.getElementById('levelFilter').value,
+        primaryBranch: document.getElementById('branchFilter').value,
+        branchSummary: uniqueBranches.join(' & ') || document.getElementById('branchFilter').value,
+        scheduleMode: scheduleMode,
+        effectiveDateLabel: formatMalayDateDisplay(document.getElementById('effectiveDateInput').value),
+        slots: sorted,
+        savePdfToDrive: Boolean(selectedStudentObj && selectedStudentObj.icNumber),
+        a4HtmlBody: document.getElementById('a4PreviewArea').innerHTML
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message);
+        } else {
+          showToast('Ralat: ' + data.message);
+        }
+      } catch (e) {
+        showToast('Gagal menyimpan rekod: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '☁️ Simpan Rekod & Drive';
+      }
+    }
+
+    // =========================================================================
+    // MASTER JADUAL MODAL FUNCTIONS
+    // =========================================================================
+    function openMasterModal() {
+      document.getElementById('masterModal').classList.add('open');
+      renderMasterTable();
+    }
+    function closeMasterModal() {
+      document.getElementById('masterModal').classList.remove('open');
+    }
+
+    function addMasterRow() {
+      const b = document.getElementById('masterFilterBranch').value;
+      const l = document.getElementById('masterFilterLevel').value;
+      masterJadual.push({
+        id: 'm-' + Date.now(),
+        branch: b === 'ALL' ? 'Pengkalan' : b,
+        level: l === 'ALL' ? 'Form 4' : l,
+        subject: 'Matematik',
+        mode: 'Regular',
+        day: 'Isnin',
+        startTime: '20:00',
+        endTime: '21:30',
+        note: ''
+      });
+      renderMasterTable();
+    }
+
+    function updateMasterCell(idx, key, val) {
+      masterJadual[idx][key] = val;
+    }
+
+    function deleteMasterRow(idx) {
+      masterJadual.splice(idx, 1);
+      renderMasterTable();
+    }
+
+    function renderMasterTable() {
+      const fBranch = document.getElementById('masterFilterBranch').value;
+      const fLevel = document.getElementById('masterFilterLevel').value;
+      const tbody = document.getElementById('masterTableBody');
+      tbody.innerHTML = '';
+
+      masterJadual.forEach((row, idx) => {
+        if (fBranch !== 'ALL' && row.branch !== fBranch) return;
+        if (fLevel !== 'ALL' && row.level !== fLevel) return;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <select onchange="updateMasterCell(${idx}, 'branch', this.value)">
+              ${ALL_BRANCHES.map(b => `<option value="${b}" ${row.branch === b ? 'selected' : ''}>${b}</option>`).join('')}
+            </select>
+          </td>
+          <td>
+            <select onchange="updateMasterCell(${idx}, 'level', this.value)">
+              ${ALL_LEVELS.map(l => `<option value="${l}" ${row.level === l ? 'selected' : ''}>${l}</option>`).join('')}
+            </select>
+          </td>
+          <td><input type="text" value="${row.subject}" oninput="updateMasterCell(${idx}, 'subject', this.value)" style="width:130px;" /></td>
+          <td>
+            <select onchange="updateMasterCell(${idx}, 'mode', this.value)">
+              <option value="Regular" ${row.mode === 'Regular' ? 'selected' : ''}>Regular</option>
+              <option value="Small Group" ${row.mode === 'Small Group' ? 'selected' : ''}>Small Group</option>
+              <option value="Personal" ${row.mode === 'Personal' ? 'selected' : ''}>Personal</option>
+            </select>
+          </td>
+          <td>
+            <select onchange="updateMasterCell(${idx}, 'day', this.value)">
+              ${DAYS_ORDER.map(d => `<option value="${d}" ${row.day === d ? 'selected' : ''}>${d}</option>`).join('')}
+            </select>
+          </td>
+          <td><input type="time" value="${row.startTime}" onchange="updateMasterCell(${idx}, 'startTime', this.value)" /></td>
+          <td><input type="time" value="${row.endTime}" onchange="updateMasterCell(${idx}, 'endTime', this.value)" /></td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteMasterRow(${idx})">✕</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function saveMasterToSheets() {
+      const btn = document.getElementById('saveMasterBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan ke Sheets...';
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'saveMasterJadual',
+            pin: currentPin,
+            masterList: masterJadual
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          masterJadual = data.masterJadual || masterJadual;
+          showToast(data.message);
+          closeMasterModal();
+        } else {
+          showToast('Ralat: ' + data.message);
+        }
+      } catch (e) {
+        showToast('Gagal menyimpan Master Jadual: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Simpan Master Jadual ke Google Sheets';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -56,6 +56,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      text-decoration: none;
       transition: all 0.15s ease;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -388,9 +389,10 @@
       </div>
     </div>
     <div class="topbar-actions">
+      <a href="index.html" class="btn btn-ghost">← Menu Utama</a>
       <button class="btn btn-ghost" onclick="openMasterModal()">⚙️ Urus Master Jadual</button>
       <button class="btn btn-ghost" onclick="loadSystemData(true)">🔄 Refresh Data</button>
-      <button class="btn btn-ghost" onclick="logoutStaff()">Log Keluar</button>
+      <button class="btn btn-ghost" onclick="logoutStaff()">🔒 Log Keluar</button>
     </div>
   </div>
 
@@ -399,7 +401,7 @@
     <img src="https://lh3.googleusercontent.com/d/1WlMIwoIseQSpgEN7-CjLmnIOInagk1o2" alt="Logo PTTD">
     <h2>Portal Penjana Jadual Kelas</h2>
     <p>Masukkan PIN Staf untuk menarik senarai pelajar &amp; jadual induk dari sistem yuran.</p>
-    <input type="password" id="pinInput" class="pin-input" maxlength="6" placeholder="••••" onkeydown="if(event.key==='Enter') loginStaff()" />
+    <input type="password" id="pinInput" class="pin-input" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter') loginStaff()" />
     <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;" id="loginBtn" onclick="loginStaff()">Masuk Sistem Jadual</button>
     <div id="loginError" style="color:var(--red);font-size:12.5px;font-weight:700;margin-top:10px;"></div>
   </div>
@@ -643,10 +645,13 @@
         const data = await res.json();
 
         if (!data.success) {
+          try { sessionStorage.removeItem('pttd_admin_pin'); } catch (e) {}
           if (errEl) errEl.textContent = data.message || 'Gagal log masuk.';
           if (btn) { btn.disabled = false; btn.textContent = 'Masuk Sistem Jadual'; }
           return;
         }
+
+        try { sessionStorage.setItem('pttd_admin_pin', currentPin); } catch (e) {}
 
         staffInfo = data.staff;
         allStudents = data.students || [];
@@ -670,6 +675,10 @@
     }
 
     function logoutStaff() {
+      try {
+        sessionStorage.removeItem('pttd_staff_id');
+        sessionStorage.removeItem('pttd_admin_pin');
+      } catch (e) {}
       currentPin = '';
       staffInfo = null;
       document.getElementById('pinInput').value = '';
@@ -1199,6 +1208,17 @@
         btn.textContent = '💾 Simpan Master Jadual ke Google Sheets';
       }
     }
+
+    // AUTO-LOGIN DARI PORTAL UTAMA (index.html)
+    window.addEventListener('DOMContentLoaded', function() {
+      try {
+        const savedPin = sessionStorage.getItem('pttd_admin_pin');
+        if (savedPin) {
+          document.getElementById('pinInput').value = savedPin;
+          loginStaff();
+        }
+      } catch (e) {}
+    });
   </script>
 </body>
 </html>

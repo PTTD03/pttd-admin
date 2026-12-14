@@ -199,6 +199,65 @@
       color: #1E3A8A;
     }
 
+    /* QUICK SPECIAL CLASS BAR */
+    .quick-special-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      padding: 9px 11px;
+      background: #FFFBEB;
+      border: 1px dashed #F59E0B;
+      border-radius: 9px;
+      align-items: center;
+    }
+    .quick-special-bar span {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #92400E;
+    }
+
+    /* BATCH DATES PANEL */
+    .batch-dates-box {
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .batch-dates-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .date-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .date-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #DBEAFE;
+      color: #1E3A8A;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .date-chip button {
+      border: none;
+      background: transparent;
+      color: #1E3A8A;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
     /* SLOT ROWS */
     .slot-item {
       background: #F8FAFC;
@@ -217,6 +276,17 @@
       font-size: 12px;
       font-weight: 700;
       margin-top: 6px;
+    }
+    .cross-branch-tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #92400E;
+      background: #FEF3C7;
+      border: 1px solid #FCD34D;
+      padding: 2px 8px;
+      border-radius: 6px;
     }
 
     /* PREVIEW A4 LANDSCAPE */
@@ -315,7 +385,7 @@
     .modal-box {
       background: #fff;
       border-radius: 14px;
-      max-width: 960px;
+      max-width: 980px;
       width: 100%;
       max-height: 88vh;
       display: flex;
@@ -377,6 +447,29 @@
 </head>
 <body>
 
+  <!-- SENARAI CADANGAN SUBJEK RASMI (TERMASUK KELAS ASAS & INTENSIF ALGEBRA) -->
+  <datalist id="subjectSuggestionsList">
+    <option value="Bahasa Melayu"></option>
+    <option value="Bahasa Inggeris"></option>
+    <option value="Matematik"></option>
+    <option value="Sains"></option>
+    <option value="Sejarah"></option>
+    <option value="Geografi"></option>
+    <option value="Matematik Tambahan"></option>
+    <option value="Fizik"></option>
+    <option value="Kimia"></option>
+    <option value="Biologi"></option>
+    <option value="Perniagaan"></option>
+    <option value="Prinsip Akaun"></option>
+    <option value="Membaca BM"></option>
+    <option value="Membaca BI"></option>
+    <option value="Kelas Asas Matematik"></option>
+    <option value="Asas Matematik (Cuti Dis 2026)"></option>
+    <option value="Asas BI (Cuti Dis 2026)"></option>
+    <option value="Kelas Intensif Algebra"></option>
+    <option value="Kelas Intensif Algebra (Cuti Dis 2026)"></option>
+  </datalist>
+
   <!-- TOPBAR -->
   <div class="topbar no-print" id="topbar" style="display:none;">
     <div class="topbar-brand">
@@ -394,7 +487,7 @@
     </div>
   </div>
 
-  <!-- LOADING / UNAUTHORIZED GATE VIEW (TIADA KOTAK PIN) -->
+  <!-- LOADING / UNAUTHORIZED GATE VIEW -->
   <div class="gate-wrap" id="gateView">
     <img src="https://lh3.googleusercontent.com/d/1WlMIwoIseQSpgEN7-CjLmnIOInagk1o2" alt="Logo PTTD">
     <h2 id="gateTitle">⏳ Membuka Penjana Jadual Kelas...</h2>
@@ -417,13 +510,13 @@
       <!-- MODE SWITCH -->
       <div class="mode-switch">
         <button class="mode-btn active" id="modeWeeklyBtn" onclick="setScheduleMode('weekly')">📅 Jadual Mingguan Tetap</button>
-        <button class="mode-btn" id="modeExamBtn" onclick="setScheduleMode('exam')">📝 Jadual Khas / Peperiksaan</button>
+        <button class="mode-btn" id="modeExamBtn" onclick="setScheduleMode('exam')">📝 Jadual Khas / Cuti Sekolah</button>
       </div>
 
       <!-- STEP 1: BRANCH -> LEVEL -> STUDENT -->
       <div class="grid-3">
         <div class="field">
-          <label>Cawangan Utama</label>
+          <label>Cawangan Utama Pelajar</label>
           <select id="branchFilter" onchange="onFilterChange()"></select>
         </div>
         <div class="field">
@@ -466,7 +559,7 @@
 
       <!-- INFO SUBJEK PELAJAR DARI REKOD YURAN -->
       <div class="stu-banner" id="studentBanner" style="display:none;">
-        <div><strong>Subjek Aktif (Rekod Yuran):</strong> <span id="stuActiveSubjectsText">-</span></div>
+        <div><strong>Subjek Berdaftar / Aktif:</strong> <span id="stuActiveSubjectsText">-</span></div>
         <div style="margin-top:4px;font-size:12px;color:var(--muted);">
           No. MyKad: <span id="stuIcText">-</span> &nbsp;|&nbsp; Status: <span id="stuStatusText">-</span>
         </div>
@@ -475,10 +568,65 @@
       <!-- SENARAI SLOT JADUAL -->
       <div class="card-header" style="margin-top:16px;">
         <h3 class="card-title">2. Slot Subjek &amp; Masa Kelas</h3>
-        <div style="display:flex;gap:6px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn btn-outline btn-sm" onclick="reapplyMasterSlotsForStudent()">⚡ Auto-Isi Master Jadual</button>
           <button class="btn btn-primary btn-sm" onclick="addSlotRow()">+ Tambah Slot</button>
         </div>
+      </div>
+
+      <!-- BUTANG PINTAS KELAS ASAS & INTENSIF ALGEBRA -->
+      <div class="quick-special-bar">
+        <span>Tambah Pantas Kelas Khas:</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addSpecialPresetSlot('Kelas Asas Matematik', 'Pengkalan')">
+          + Kelas Asas (Pengkalan)
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addSpecialPresetSlot('Kelas Intensif Algebra', 'Pasir Puteh')">
+          + Intensif Algebra (Pasir Puteh)
+        </button>
+      </div>
+
+      <!-- PENJANA BANYAK TARIKH TERTENTU (KHAS KELAS CUTI SEKOLAH) -->
+      <div class="batch-dates-box" id="batchDatesBox">
+        <div class="batch-dates-title">🗓️ Tambah Banyak Tarikh Tertentu Sekaligus (Kelas Cuti Sekolah)</div>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div class="field" style="margin:0;">
+            <label>Subjek Cuti Sekolah</label>
+            <input type="text" id="batchSubjectInput" list="subjectSuggestionsList" value="Asas Matematik (Cuti Dis 2026)" oninput="onBatchSubjectInput(this.value)" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Cawangan</label>
+            <select id="batchBranchSelect">
+              <option value="Pengkalan">Pengkalan</option>
+              <option value="Pasir Puteh">Pasir Puteh</option>
+              <option value="Online">Online</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label>Pilih Tarikh Kelas</label>
+            <div style="display:flex;gap:6px;">
+              <input type="date" id="batchSingleDateInput" />
+              <button type="button" class="btn btn-outline btn-sm" onclick="addDateToBatchList()">+ Tarikh</button>
+            </div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:6px;align-items:end;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="field" style="margin:0;">
+              <label>Masa Mula</label>
+              <input type="time" id="batchStartTimeInput" value="09:00" />
+            </div>
+            <div class="field" style="margin:0;">
+              <label>Masa Tamat</label>
+              <input type="time" id="batchEndTimeInput" value="11:00" />
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-green btn-sm" onclick="generateSlotsFromBatchDates()">
+              ✅ Jana Semua Tarikh ke Jadual
+            </button>
+          </div>
+        </div>
+        <div class="date-chips" id="batchDateChips"></div>
       </div>
 
       <div id="slotsContainer"></div>
@@ -553,6 +701,9 @@
         <button class="btn btn-ghost btn-sm" onclick="closeMasterModal()">✕ Tutup</button>
       </div>
       <div class="modal-body">
+        <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:#1E3A8A;">
+          <strong>Tip Master Jadual:</strong> Tetapkan <strong>Kelas Asas</strong> (Cuti Dis 2026 &amp; 2027) di bawah cawangan <strong>Pengkalan</strong>, dan <strong>Kelas Intensif Algebra</strong> (Cuti Dis 2026 &amp; 2027) di bawah cawangan <strong>Pasir Puteh</strong>. Sistem akan automatik memadankan cawangan tersebut walaupun pelajar berdaftar di cawangan lain.
+        </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
           <div style="display:flex;gap:8px;align-items:center;">
             <select id="masterFilterBranch" onchange="renderMasterTable()" style="padding:7px 10px;border-radius:7px;border:1px solid var(--border);">
@@ -609,10 +760,12 @@
     let scheduleMode = 'weekly';
     let currentSlots = [];
     let selectedStudentObj = null;
+    let batchSelectedDates = [];
 
     (function initDefaultDate() {
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('effectiveDateInput').value = today;
+      document.getElementById('batchSingleDateInput').value = today;
       const mLvl = document.getElementById('masterFilterLevel');
       ALL_LEVELS.forEach(l => {
         const opt = document.createElement('option');
@@ -633,6 +786,163 @@
       document.getElementById('gateTitle').textContent = '🔒 Akses Terhad Staf PTTD';
       document.getElementById('gateDesc').textContent = msg || 'Halaman ini hanya boleh diakses selepas log masuk melalui Portal Utama Staf.';
       document.getElementById('gateLoginBtn').style.display = 'inline-flex';
+    }
+
+    // =========================================================================
+    // HELPER: PENENTUAN CAWANGAN KHAS, CUTI SEKOLAH & NORMALISASI SUBJEK
+    // =========================================================================
+    function isKelasAsasSubject(subjName) {
+      const s = String(subjName || '').toLowerCase();
+      return s.includes('kelas asas') || s.includes('asas matematik') || s.includes('asas bi');
+    }
+
+    function isIntensifAlgebraSubject(subjName) {
+      const s = String(subjName || '').toLowerCase();
+      return s.includes('intensif algebra') || s.includes('algebra');
+    }
+
+    function isHolidayClassSubject(subjName) {
+      const s = String(subjName || '').toLowerCase();
+      return s.includes('cuti') || s.includes('dis 2026') || s.includes('disember 2026') || s.includes('intensif algebra');
+    }
+
+    function getDefaultBranchForSubject(subjName, primaryBranch) {
+      if (isKelasAsasSubject(subjName)) return 'Pengkalan';
+      if (isIntensifAlgebraSubject(subjName)) return 'Pasir Puteh';
+      return primaryBranch || 'Pengkalan';
+    }
+
+    function getMalayDayNameFromIso(isoDate) {
+      if (!isoDate) return 'Sabtu';
+      const d = new Date(isoDate + 'T12:00:00');
+      if (isNaN(d.getTime())) return 'Sabtu';
+      const malayDays = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
+      return malayDays[d.getDay()];
+    }
+
+    function normalizeSubjectKey(subjName) {
+      return String(subjName || '')
+        .replace(/^cuti\s*dis\s*2026\s*:\s*/i, '')
+        .replace(/\(cuti\s*dis\s*2026\)/ig, '')
+        .replace(/\((kump\.?\s*kecil|small\s*group|personal|biasa|regular)\)/ig, '')
+        .replace(/^kelas\s+/i, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+    }
+
+    function extractStudentSubjects(stu) {
+      if (!stu) return [];
+      const rawItems = [];
+
+      if (Array.isArray(stu.activeSubjectsArray) && stu.activeSubjectsArray.length > 0) {
+        rawItems.push(...stu.activeSubjectsArray);
+      } else if (stu.selectedSubjects) {
+        rawItems.push(stu.selectedSubjects);
+      }
+
+      const finalSubjs = [];
+      rawItems.forEach(entry => {
+        const pipeParts = String(entry || '').split('|');
+        pipeParts.forEach(part => {
+          const trimmed = part.trim();
+          if (!trimmed || trimmed === '-') return;
+
+          const isCutiPrefix = /^cuti\s*dis\s*2026\s*:/i.test(trimmed);
+          const cleanedPart = trimmed.replace(/^cuti\s*dis\s*2026\s*:\s*/i, '');
+
+          cleanedPart.split(',').forEach(sub => {
+            let cleanSub = sub
+              .replace(/\((kump\.?\s*kecil|small\s*group|personal|biasa|regular)\)/ig, '')
+              .trim();
+            if (!cleanSub || cleanSub === '-') return;
+            if (isCutiPrefix && !/cuti\s*dis\s*2026/i.test(cleanSub)) {
+              cleanSub = `${cleanSub} (Cuti Dis 2026)`;
+            }
+            if (!finalSubjs.some(x => x.toLowerCase() === cleanSub.toLowerCase())) {
+              finalSubjs.push(cleanSub);
+            }
+          });
+        });
+      });
+
+      return finalSubjs;
+    }
+
+    // =========================================================================
+    // PENJANA BANYAK TARIKH TERTENTU (MULTI-DATE FOR HOLIDAY CLASSES)
+    // =========================================================================
+    function onBatchSubjectInput(val) {
+      const brSel = document.getElementById('batchBranchSelect');
+      if (isKelasAsasSubject(val)) {
+        brSel.value = 'Pengkalan';
+      } else if (isIntensifAlgebraSubject(val)) {
+        brSel.value = 'Pasir Puteh';
+      }
+    }
+
+    function addDateToBatchList() {
+      const dateVal = document.getElementById('batchSingleDateInput').value;
+      if (!dateVal) {
+        showToast('Sila pilih tarikh terlebih dahulu.');
+        return;
+      }
+      if (!batchSelectedDates.includes(dateVal)) {
+        batchSelectedDates.push(dateVal);
+        batchSelectedDates.sort();
+        renderBatchDateChips();
+      }
+    }
+
+    function removeDateFromBatchList(dateVal) {
+      batchSelectedDates = batchSelectedDates.filter(d => d !== dateVal);
+      renderBatchDateChips();
+    }
+
+    function renderBatchDateChips() {
+      const wrap = document.getElementById('batchDateChips');
+      wrap.innerHTML = '';
+      batchSelectedDates.forEach(d => {
+        const chip = document.createElement('span');
+        chip.className = 'date-chip';
+        chip.innerHTML = `${formatMalayDateDisplay(d)} (${getMalayDayNameFromIso(d)}) <button type="button" onclick="removeDateFromBatchList('${d}')">×</button>`;
+        wrap.appendChild(chip);
+      });
+    }
+
+    function generateSlotsFromBatchDates() {
+      const subj = document.getElementById('batchSubjectInput').value.trim();
+      const branch = document.getElementById('batchBranchSelect').value;
+      const startTime = document.getElementById('batchStartTimeInput').value || '09:00';
+      const endTime = document.getElementById('batchEndTimeInput').value || '11:00';
+
+      if (!subj) {
+        showToast('Sila masukkan nama subjek kelas cuti sekolah.');
+        return;
+      }
+      if (batchSelectedDates.length === 0) {
+        showToast('Sila tambah sekurang-kurangnya satu tarikh menggunakan "+ Tarikh".');
+        return;
+      }
+
+      if (scheduleMode !== 'exam') {
+        setScheduleMode('exam');
+      }
+
+      batchSelectedDates.forEach(isoDate => {
+        currentSlots.push({
+          subject: subj,
+          day: getMalayDayNameFromIso(isoDate),
+          specificDate: isoDate,
+          startTime: startTime,
+          endTime: endTime,
+          branch: branch
+        });
+      });
+
+      renderSlotsEditor();
+      renderPreview();
+      showToast(`${batchSelectedDates.length} tarikh kelas ditambah ke jadual.`);
     }
 
     async function loadSystemData(forceRefresh) {
@@ -718,9 +1028,10 @@
       document.getElementById('studentCountBadge').textContent = `${filtered.length} Pelajar`;
       sSel.innerHTML = '<option value="">-- Pilih Pelajar / Taip Manual --</option>';
       filtered.forEach(s => {
+        const parsedSubjs = extractStudentSubjects(s);
         const opt = document.createElement('option');
         opt.value = s.icNumber;
-        opt.textContent = `${s.studentName.toUpperCase()} (${(s.activeSubjectsArray || []).length} Subjek)`;
+        opt.textContent = `${s.studentName.toUpperCase()} (${parsedSubjs.length} Subjek)`;
         sSel.appendChild(opt);
       });
 
@@ -745,23 +1056,58 @@
       selectedStudentObj = stu;
 
       document.getElementById('studentNameInput').value = stu.studentName.toUpperCase();
-      const modeMap = (stu.classFormat === 'Small Group' || stu.classFormat === 'Personal') ? stu.classFormat : 'Regular';
+      const modeMap = (stu.classFormat === 'Small Group' || stu.classFormat === 'SmallGroup' || stu.classFormat === 'Personal')
+        ? (stu.classFormat === 'SmallGroup' ? 'Small Group' : stu.classFormat)
+        : 'Regular';
       document.getElementById('studentModeSelect').value = modeMap;
 
+      const parsedSubjs = extractStudentSubjects(stu);
       const banner = document.getElementById('studentBanner');
       banner.style.display = 'block';
-      document.getElementById('stuActiveSubjectsText').textContent = stu.selectedSubjects || 'Tiada subjek aktif';
+      document.getElementById('stuActiveSubjectsText').textContent = parsedSubjs.length > 0
+        ? parsedSubjs.join(', ')
+        : (stu.selectedSubjects || 'Tiada subjek aktif');
       document.getElementById('stuIcText').textContent = stu.icNumber;
       document.getElementById('stuStatusText').textContent = stu.studentStatus;
 
       reapplyMasterSlotsForStudent();
     }
 
+    function findMasterMatchesForSubject(subj, primaryBranch, level, mode) {
+      const targetBranch = getDefaultBranchForSubject(subj, primaryBranch);
+      const exactKey = String(subj || '').trim().toLowerCase();
+      const looseKey = normalizeSubjectKey(subj);
+
+      let matches = masterJadual.filter(m =>
+        m.branch === targetBranch &&
+        m.level === level &&
+        (String(m.subject || '').trim().toLowerCase() === exactKey || normalizeSubjectKey(m.subject) === looseKey) &&
+        (m.mode === mode || !m.mode)
+      );
+
+      if (matches.length === 0) {
+        matches = masterJadual.filter(m =>
+          m.branch === targetBranch &&
+          m.level === level &&
+          (String(m.subject || '').trim().toLowerCase() === exactKey || normalizeSubjectKey(m.subject) === looseKey)
+        );
+      }
+
+      if (matches.length === 0 && (isKelasAsasSubject(subj) || isIntensifAlgebraSubject(subj))) {
+        matches = masterJadual.filter(m =>
+          m.branch === targetBranch &&
+          (String(m.subject || '').trim().toLowerCase() === exactKey || normalizeSubjectKey(m.subject) === looseKey)
+        );
+      }
+
+      return { matches, targetBranch };
+    }
+
     function reapplyMasterSlotsForStudent() {
-      const branch = document.getElementById('branchFilter').value;
+      const primaryBranch = document.getElementById('branchFilter').value;
       const level = document.getElementById('levelFilter').value;
       const mode = document.getElementById('studentModeSelect').value;
-      const subjs = selectedStudentObj ? (selectedStudentObj.activeSubjectsArray || []) : [];
+      const subjs = extractStudentSubjects(selectedStudentObj);
 
       if (subjs.length === 0) {
         showToast('Tiada subjek aktif dikesan pada pelajar ini. Anda boleh tambah slot secara manual.');
@@ -769,34 +1115,35 @@
         return;
       }
 
+      const hasOnlyHolidaySubjects = subjs.every(s => isHolidayClassSubject(s));
+      if (hasOnlyHolidaySubjects && scheduleMode !== 'exam') {
+        setScheduleMode('exam');
+      }
+
       const generated = [];
       subjs.forEach(subj => {
-        const matches = masterJadual.filter(m =>
-          m.branch === branch &&
-          m.level === level &&
-          m.subject.toLowerCase() === subj.toLowerCase() &&
-          (m.mode === mode || !m.mode)
-        );
+        const { matches, targetBranch } = findMasterMatchesForSubject(subj, primaryBranch, level, mode);
+        const defaultDate = document.getElementById('effectiveDateInput').value || '';
 
         if (matches.length > 0) {
           matches.forEach(m => {
             generated.push({
               subject: subj,
-              day: m.day || 'Isnin',
-              specificDate: '',
-              startTime: m.startTime || '20:00',
-              endTime: m.endTime || '21:30',
-              branch: m.branch || branch
+              day: m.day || 'Sabtu',
+              specificDate: scheduleMode === 'exam' ? defaultDate : '',
+              startTime: m.startTime || '09:00',
+              endTime: m.endTime || '11:00',
+              branch: m.branch || targetBranch
             });
           });
         } else {
           generated.push({
             subject: subj,
-            day: 'Isnin',
-            specificDate: '',
-            startTime: '20:00',
-            endTime: '21:30',
-            branch: branch
+            day: 'Sabtu',
+            specificDate: scheduleMode === 'exam' ? defaultDate : '',
+            startTime: '09:00',
+            endTime: '11:00',
+            branch: targetBranch
           });
         }
       });
@@ -804,7 +1151,7 @@
       currentSlots = generated;
       renderSlotsEditor();
       renderPreview();
-      showToast('Slot subjek dijana berdasarkan Master Jadual.');
+      showToast('Slot subjek dijana (Kelas Asas -> Pengkalan, Intensif Algebra -> Pasir Puteh).');
     }
 
     function setScheduleMode(mode) {
@@ -812,23 +1159,61 @@
       document.getElementById('modeWeeklyBtn').classList.toggle('active', mode === 'weekly');
       document.getElementById('modeExamBtn').classList.toggle('active', mode === 'exam');
       document.getElementById('effectiveDateLabelTitle').textContent =
-        mode === 'exam' ? 'Tarikh Mula Program / Bengkel' : 'Tarikh Mula Berkuat Kuasa';
+        mode === 'exam' ? 'Tarikh Mula Program / Cuti Sekolah' : 'Tarikh Mula Berkuat Kuasa';
       renderSlotsEditor();
       renderPreview();
     }
 
     function addSlotRow() {
       const branch = document.getElementById('branchFilter').value || 'Pengkalan';
+      const defaultDate = document.getElementById('effectiveDateInput').value || '';
       currentSlots.push({
         subject: 'Matematik',
-        day: 'Isnin',
-        specificDate: document.getElementById('effectiveDateInput').value || '',
+        day: scheduleMode === 'exam' && defaultDate ? getMalayDayNameFromIso(defaultDate) : 'Isnin',
+        specificDate: scheduleMode === 'exam' ? defaultDate : '',
         startTime: '20:00',
         endTime: '21:30',
         branch: branch
       });
       renderSlotsEditor();
       renderPreview();
+    }
+
+    function addSpecialPresetSlot(subjectName, defaultBranch) {
+      const level = document.getElementById('levelFilter').value;
+      const mode = document.getElementById('studentModeSelect').value;
+      const { matches } = findMasterMatchesForSubject(subjectName, defaultBranch, level, mode);
+      const defaultDate = document.getElementById('effectiveDateInput').value || '';
+
+      if (isHolidayClassSubject(subjectName) && scheduleMode !== 'exam') {
+        setScheduleMode('exam');
+      }
+
+      if (matches.length > 0) {
+        matches.forEach(m => {
+          currentSlots.push({
+            subject: subjectName,
+            day: m.day || 'Sabtu',
+            specificDate: scheduleMode === 'exam' ? defaultDate : '',
+            startTime: m.startTime || '09:00',
+            endTime: m.endTime || '11:00',
+            branch: m.branch || defaultBranch
+          });
+        });
+      } else {
+        currentSlots.push({
+          subject: subjectName,
+          day: scheduleMode === 'exam' && defaultDate ? getMalayDayNameFromIso(defaultDate) : 'Sabtu',
+          specificDate: scheduleMode === 'exam' ? defaultDate : '',
+          startTime: '09:00',
+          endTime: '11:00',
+          branch: defaultBranch
+        });
+      }
+
+      renderSlotsEditor();
+      renderPreview();
+      showToast(`${subjectName} (${defaultBranch}) ditambah ke jadual.`);
     }
 
     function removeSlotRow(idx) {
@@ -839,12 +1224,25 @@
 
     function updateSlotField(idx, key, val) {
       currentSlots[idx][key] = val;
-      if (key === 'specificDate' && val) {
-        const d = new Date(val + 'T12:00:00');
-        const malayDays = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
-        currentSlots[idx].day = malayDays[d.getDay()];
+
+      if (key === 'subject') {
+        if (isKelasAsasSubject(val)) {
+          currentSlots[idx].branch = 'Pengkalan';
+        } else if (isIntensifAlgebraSubject(val)) {
+          currentSlots[idx].branch = 'Pasir Puteh';
+        }
       }
-      renderSlotsEditor();
+
+      if (key === 'specificDate' && val) {
+        currentSlots[idx].day = getMalayDayNameFromIso(val);
+      }
+
+      if (key !== 'subject') {
+        renderSlotsEditor();
+      } else {
+        const brSel = document.getElementById(`slotBranchSel_${idx}`);
+        if (brSel) brSel.value = currentSlots[idx].branch;
+      }
       renderPreview();
     }
 
@@ -867,6 +1265,7 @@
 
     function renderSlotsEditor() {
       const container = document.getElementById('slotsContainer');
+      const primaryBranch = document.getElementById('branchFilter').value;
       const clashes = detectSlotClashes();
       container.innerHTML = '';
 
@@ -877,12 +1276,13 @@
 
       currentSlots.forEach((slot, idx) => {
         const isClash = Boolean(clashes[idx]);
+        const isCrossBranch = primaryBranch && slot.branch && slot.branch !== primaryBranch;
         const div = document.createElement('div');
         div.className = 'slot-item' + (isClash ? ' clash' : '');
 
         const dayOrDateField = scheduleMode === 'exam'
           ? `<div class="field" style="margin:0;">
-               <label>Tarikh Khas</label>
+               <label>Tarikh Tertentu</label>
                <input type="date" value="${slot.specificDate || ''}" onchange="updateSlotField(${idx}, 'specificDate', this.value)" />
              </div>`
           : `<div class="field" style="margin:0;">
@@ -896,12 +1296,12 @@
           <div class="grid-3" style="margin-bottom:8px;">
             <div class="field" style="margin:0;">
               <label>Subjek</label>
-              <input type="text" value="${slot.subject}" oninput="updateSlotField(${idx}, 'subject', this.value)" />
+              <input type="text" list="subjectSuggestionsList" value="${slot.subject}" oninput="updateSlotField(${idx}, 'subject', this.value)" />
             </div>
             ${dayOrDateField}
             <div class="field" style="margin:0;">
               <label>Cawangan Slot</label>
-              <select onchange="updateSlotField(${idx}, 'branch', this.value)">
+              <select id="slotBranchSel_${idx}" onchange="updateSlotField(${idx}, 'branch', this.value); renderSlotsEditor();">
                 ${ALL_BRANCHES.map(b => `<option value="${b}" ${slot.branch === b ? 'selected' : ''}>${b}</option>`).join('')}
               </select>
             </div>
@@ -917,6 +1317,7 @@
             </div>
             <button class="btn btn-danger btn-sm" onclick="removeSlotRow(${idx})" title="Padam slot">🗑️</button>
           </div>
+          ${isCrossBranch ? `<div class="cross-branch-tag">📍 Kelas di cawangan ${slot.branch} (Pelajar berdaftar di ${primaryBranch})</div>` : ''}
           ${isClash ? `<div class="clash-alert">⚠️ ${clashes[idx]}</div>` : ''}
         `;
         container.appendChild(div);
@@ -966,7 +1367,7 @@
 
       document.getElementById('previewDocTitle').textContent =
         scheduleMode === 'exam'
-          ? 'JADUAL KELAS INTENSIF / BENGKEL KHAS SESI 2027'
+          ? 'JADUAL KELAS INTENSIF / PROGRAM CUTI SEKOLAH'
           : 'JADUAL KELAS & PENGESAHAN PENDAFTARAN SESI 2027';
 
       document.getElementById('pvName').textContent = name;
@@ -993,7 +1394,6 @@
       if (sorted.length === 0) {
         tbody.innerHTML = `<tr><td colspan="${multiBranch ? 4 : 3}" style="text-align:center;color:#64748B;">Tiada slot jadual dimasukkan.</td></tr>`;
       } else {
-        // Kumpulkan slot mengikut Hari (atau Tarikh Khas) untuk merge cell (rowspan)
         const groups = [];
         sorted.forEach(s => {
           const groupKey = scheduleMode === 'exam' ? (s.specificDate || s.day) : s.day;
@@ -1054,7 +1454,6 @@
         `*Butiran Jadual Kelas:*`
       ];
 
-      // Kumpulkan subjek pada hari yang sama untuk teks WhatsApp yang kemas
       const groups = [];
       sorted.forEach(s => {
         const groupKey = scheduleMode === 'exam' && s.specificDate
@@ -1172,6 +1571,15 @@
 
     function updateMasterCell(idx, key, val) {
       masterJadual[idx][key] = val;
+      if (key === 'subject') {
+        if (isKelasAsasSubject(val)) {
+          masterJadual[idx].branch = 'Pengkalan';
+          renderMasterTable();
+        } else if (isIntensifAlgebraSubject(val)) {
+          masterJadual[idx].branch = 'Pasir Puteh';
+          renderMasterTable();
+        }
+      }
     }
 
     function deleteMasterRow(idx) {
@@ -1201,7 +1609,7 @@
               ${ALL_LEVELS.map(l => `<option value="${l}" ${row.level === l ? 'selected' : ''}>${l}</option>`).join('')}
             </select>
           </td>
-          <td><input type="text" value="${row.subject}" oninput="updateMasterCell(${idx}, 'subject', this.value)" style="width:130px;" /></td>
+          <td><input type="text" list="subjectSuggestionsList" value="${row.subject}" oninput="updateMasterCell(${idx}, 'subject', this.value)" style="width:165px;" /></td>
           <td>
             <select onchange="updateMasterCell(${idx}, 'mode', this.value)">
               <option value="Regular" ${row.mode === 'Regular' ? 'selected' : ''}>Regular</option>

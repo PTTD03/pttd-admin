@@ -165,7 +165,7 @@
     .mode-btn {
       border: none;
       background: transparent;
-      padding: 9px 12px;
+      padding: 10px 12px;
       border-radius: 7px;
       font-family: inherit;
       font-size: 12.5px;
@@ -187,8 +187,23 @@
       padding: 12px 14px;
       margin-bottom: 14px;
       font-size: 13px;
+      line-height: 1.5;
     }
     .stu-banner strong { color: var(--navy); }
+    .dual-alert {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #FEF3C7;
+      border: 1px solid #F59E0B;
+      border-radius: 8px;
+      color: #92400E;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -199,7 +214,7 @@
       color: #1E3A8A;
     }
 
-    /* HOLIDAY / SPECIAL PANEL (HANYA DALAM TAB JADUAL KHAS / CUTI SEKOLAH) */
+    /* HOLIDAY PANEL */
     .holiday-panel {
       background: #FFFBEB;
       border: 1.5px solid #FCD34D;
@@ -207,18 +222,11 @@
       padding: 14px;
       margin-bottom: 14px;
     }
-    .holiday-panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
     .holiday-panel-title {
       font-size: 13px;
       font-weight: 800;
       color: #92400E;
+      margin-bottom: 8px;
     }
     .holiday-presets {
       display: flex;
@@ -443,8 +451,8 @@
 </head>
 <body>
 
-  <!-- SENARAI CADANGAN SUBJEK RASMI -->
-  <datalist id="subjectSuggestionsList">
+  <!-- SENARAI CADANGAN SUBJEK -->
+  <datalist id="regularSubjectSuggestions">
     <option value="Bahasa Melayu"></option>
     <option value="Bahasa Inggeris"></option>
     <option value="Matematik"></option>
@@ -459,11 +467,14 @@
     <option value="Prinsip Akaun"></option>
     <option value="Membaca BM"></option>
     <option value="Membaca BI"></option>
-    <option value="Kelas Asas Matematik"></option>
+  </datalist>
+
+  <datalist id="holidaySubjectSuggestions">
     <option value="Asas Matematik (Cuti Dis 2026)"></option>
     <option value="Asas BI (Cuti Dis 2026)"></option>
-    <option value="Kelas Intensif Algebra"></option>
+    <option value="Kelas Asas Matematik"></option>
     <option value="Kelas Intensif Algebra (Cuti Dis 2026)"></option>
+    <option value="Kelas Intensif Algebra"></option>
   </datalist>
 
   <!-- TOPBAR -->
@@ -499,17 +510,17 @@
     <!-- PANEL KIRI: KAWALAN & PILIHAN -->
     <div class="card left-panel no-print">
       <div class="card-header">
-        <h3 class="card-title">1. Pilihan Pelajar &amp; Tetapan Jadual</h3>
+        <h3 class="card-title">1. Pilihan Pelajar &amp; Jenis Jadual</h3>
         <span class="badge" id="studentCountBadge">0 Pelajar</span>
       </div>
 
-      <!-- MODE SWITCH -->
+      <!-- 2 JADUAL BERASINGAN: JADUAL 2027 VS JADUAL LAIN-LAIN / CUTI SEKOLAH -->
       <div class="mode-switch">
-        <button class="mode-btn active" id="modeWeeklyBtn" onclick="setScheduleMode('weekly')">📅 Jadual Mingguan Tetap</button>
-        <button class="mode-btn" id="modeExamBtn" onclick="setScheduleMode('exam')">📝 Jadual Khas / Cuti Sekolah</button>
+        <button class="mode-btn active" id="modeRegularBtn" onclick="setCategory('regular2027')">📅 Jana Jadual 2027</button>
+        <button class="mode-btn" id="modeHolidayBtn" onclick="setCategory('holiday')">🗓️ Jana Jadual Lain-Lain / Cuti Sekolah</button>
       </div>
 
-      <!-- STEP 1: BRANCH -> LEVEL -> STUDENT -->
+      <!-- BRANCH -> LEVEL -> STUDENT -->
       <div class="grid-3">
         <div class="field">
           <label>Cawangan Utama Pelajar</label>
@@ -540,7 +551,7 @@
 
       <div class="grid-2">
         <div class="field">
-          <label id="effectiveDateLabelTitle">Tarikh Mula Berkuat Kuasa</label>
+          <label id="effectiveDateLabelTitle">Tarikh Mula Berkuat Kuasa (Sesi 2027)</label>
           <input type="date" id="effectiveDateInput" onchange="renderPreview()" />
         </div>
         <div class="field">
@@ -553,21 +564,26 @@
         </div>
       </div>
 
-      <!-- INFO SUBJEK PELAJAR DARI REKOD YURAN -->
+      <!-- INFO SUBJEK PELAJAR (DIASINGKAN 2027 VS CUTI SEKOLAH) -->
       <div class="stu-banner" id="studentBanner" style="display:none;">
-        <div><strong>Subjek Berdaftar / Aktif:</strong> <span id="stuActiveSubjectsText">-</span></div>
+        <div><strong>Subjek Sesi 2027:</strong> <span id="stu2027SubjectsText">-</span></div>
+        <div><strong>Subjek Cuti Sekolah:</strong> <span id="stuHolidaySubjectsText">-</span></div>
         <div style="margin-top:4px;font-size:12px;color:var(--muted);">
           No. MyKad: <span id="stuIcText">-</span> &nbsp;|&nbsp; Status: <span id="stuStatusText">-</span>
+        </div>
+        <div class="dual-alert" id="dualScheduleNotice" style="display:none;">
+          <span id="dualScheduleNoticeText">Pelajar ini ada 2 jadual berasingan (Jadual 2027 &amp; Jadual Cuti Sekolah).</span>
+          <button type="button" class="btn btn-gold btn-sm" id="switchScheduleShortcutBtn" onclick="toggleCategoryShortcut()">
+            Buka Jadual Kedua →
+          </button>
         </div>
       </div>
 
       <!-- =================================================================== -->
-      <!-- BAHAGIAN KHAS: JADUAL CUTI SEKOLAH (HANYA MUNCUL BILA TAB CUTI AKTIF) -->
+      <!-- BAHAGIAN KHAS: JANA JADUAL LAIN-LAIN / CUTI SEKOLAH                 -->
       <!-- =================================================================== -->
       <div class="holiday-panel" id="holidaySectionBox" style="display:none;">
-        <div class="holiday-panel-head">
-          <div class="holiday-panel-title">🗓️ Tetapan Jadual Kelas Cuti Sekolah (Tarikh Tertentu)</div>
-        </div>
+        <div class="holiday-panel-title">🗓️ Penjana Tarikh Kelas Cuti Sekolah / Kelas Khas</div>
 
         <div class="holiday-presets">
           <button type="button" class="btn btn-outline btn-sm" onclick="selectHolidayPreset('Asas Matematik (Cuti Dis 2026)', 'Pengkalan')">
@@ -584,7 +600,7 @@
         <div class="grid-3" style="margin-bottom:8px;">
           <div class="field" style="margin:0;">
             <label>Subjek Cuti Sekolah</label>
-            <input type="text" id="batchSubjectInput" list="subjectSuggestionsList" value="Asas Matematik (Cuti Dis 2026)" oninput="onBatchSubjectInput(this.value)" />
+            <input type="text" id="batchSubjectInput" list="holidaySubjectSuggestions" value="Asas Matematik (Cuti Dis 2026)" oninput="onBatchSubjectInput(this.value)" />
           </div>
           <div class="field" style="margin:0;">
             <label>Cawangan Kelas</label>
@@ -616,7 +632,7 @@
           </div>
           <div style="display:flex;justify-content:flex-end;">
             <button type="button" class="btn btn-green btn-sm" onclick="generateSlotsFromBatchDates()">
-              ✅ Jana Tarikh ke Jadual Cuti Sekolah
+              ✅ Jana ke Jadual Cuti Sekolah
             </button>
           </div>
         </div>
@@ -624,9 +640,9 @@
         <div class="date-chips" id="batchDateChips"></div>
       </div>
 
-      <!-- SENARAI SLOT JADUAL MENGIKUT TAB AKTIF -->
+      <!-- SENARAI SLOT MENGIKUT JADUAL YANG DIPILIH -->
       <div class="card-header" style="margin-top:16px;">
-        <h3 class="card-title" id="slotsSectionTitle">2. Slot Subjek &amp; Masa Kelas (Mingguan Tetap)</h3>
+        <h3 class="card-title" id="slotsSectionTitle">2. Slot Jadual Kelas 2027</h3>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn btn-outline btn-sm" onclick="reapplyMasterSlotsForStudent()">⚡ Auto-Isi Master Jadual</button>
           <button class="btn btn-primary btn-sm" onclick="addSlotRow()">+ Tambah Slot</button>
@@ -644,7 +660,7 @@
     <!-- PANEL KANAN: PRATONTON A4 LANDSCAPE & TINDAKAN -->
     <div class="card right-panel">
       <div class="card-header no-print">
-        <h3 class="card-title" id="previewHeaderTitle">Pratonton Jadual Mingguan (A4 Landscape)</h3>
+        <h3 class="card-title" id="previewHeaderTitle">Pratonton Jadual Kelas 2027 (A4 Landscape)</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-green btn-sm" onclick="copyWhatsAppText()">💬 Salin WhatsApp</button>
           <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Cetak / PDF</button>
@@ -661,7 +677,7 @@
         <div class="a4-preview" id="a4PreviewArea">
           <div class="a4-header">
             <img src="https://lh3.googleusercontent.com/d/1WlMIwoIseQSpgEN7-CjLmnIOInagk1o2" alt="Header PTTD">
-            <div class="a4-doc-title" id="previewDocTitle">JADUAL KELAS &amp; PENGESAHAN PENDAFTARAN SESI 2027</div>
+            <div class="a4-doc-title" id="previewDocTitle">JADUAL KELAS SESI 2027</div>
             <div class="a4-doc-sub">Pusat Tuisyen Teraju Didik • Pengkalan &amp; Pasir Puteh, Ipoh</div>
           </div>
 
@@ -681,8 +697,8 @@
             <tr>
               <td class="lbl">Cawangan</td>
               <td id="pvBranch">-</td>
-              <td class="lbl">Format Kelas</td>
-              <td id="pvMode">Regular</td>
+              <td class="lbl">Sesi / Program</td>
+              <td id="pvCategory">Sesi Akademik 2027</td>
             </tr>
           </table>
 
@@ -706,7 +722,7 @@
       </div>
       <div class="modal-body">
         <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:#1E3A8A;">
-          <strong>Tip Master Jadual:</strong> Tetapkan <strong>Kelas Asas</strong> di bawah cawangan <strong>Pengkalan</strong>, dan <strong>Kelas Intensif Algebra</strong> di bawah cawangan <strong>Pasir Puteh</strong>. Sistem akan automatik memadankan cawangan tersebut walaupun pelajar berdaftar di cawangan lain.
+          <strong>Tip Master Jadual:</strong> Tetapkan <strong>Kelas Asas</strong> di bawah cawangan <strong>Pengkalan</strong>, dan <strong>Kelas Intensif Algebra</strong> di bawah cawangan <strong>Pasir Puteh</strong>. Sistem akan memadankan cawangan tersebut secara automatik.
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
           <div style="display:flex;gap:8px;align-items:center;">
@@ -761,25 +777,19 @@
     let allStudents = [];
     let subjectConfig = {};
     let masterJadual = [];
-    let scheduleMode = 'weekly';
 
-    // Simpanan slot berasingan antara Jadual Mingguan Tetap dan Jadual Khas / Cuti Sekolah
-    let weeklySlots = [];
-    let examSlots = [];
+    // 'regular2027' = Jana Jadual 2027 | 'holiday' = Jana Jadual Lain-Lain / Cuti Sekolah
+    let activeCategory = 'regular2027';
+
+    // 2 set slot berasingan untuk pelajar yang sama
+    let regular2027Slots = [];
+    let holidaySlots = [];
 
     let selectedStudentObj = null;
     let batchSelectedDates = [];
 
     function getActiveSlots() {
-      return scheduleMode === 'exam' ? examSlots : weeklySlots;
-    }
-
-    function setActiveSlots(arr) {
-      if (scheduleMode === 'exam') {
-        examSlots = arr;
-      } else {
-        weeklySlots = arr;
-      }
+      return activeCategory === 'holiday' ? holidaySlots : regular2027Slots;
     }
 
     (function initDefaultDate() {
@@ -809,7 +819,7 @@
     }
 
     // =========================================================================
-    // HELPER: PENENTUAN CAWANGAN KHAS, CUTI SEKOLAH & NORMALISASI SUBJEK
+    // PENGKELASAN SUBJEK & CAWANGAN KHAS
     // =========================================================================
     function isKelasAsasSubject(subjName) {
       const s = String(subjName || '').toLowerCase();
@@ -890,7 +900,7 @@
     }
 
     // =========================================================================
-    // KAWALAN KHUSUS TAB JADUAL KHAS / CUTI SEKOLAH
+    // KAWALAN KHUSUS JANA JADUAL LAIN-LAIN / CUTI SEKOLAH
     // =========================================================================
     function selectHolidayPreset(subjectName, defaultBranch) {
       document.getElementById('batchSubjectInput').value = subjectName;
@@ -951,12 +961,12 @@
         return;
       }
 
-      if (scheduleMode !== 'exam') {
-        setScheduleMode('exam');
+      if (activeCategory !== 'holiday') {
+        setCategory('holiday');
       }
 
       batchSelectedDates.forEach(isoDate => {
-        examSlots.push({
+        holidaySlots.push({
           subject: subj,
           day: getMalayDayNameFromIso(isoDate),
           specificDate: isoDate,
@@ -968,7 +978,8 @@
 
       renderSlotsEditor();
       renderPreview();
-      showToast(`${batchSelectedDates.length} tarikh kelas dimasukkan ke Jadual Cuti Sekolah.`);
+      updateDualScheduleBanner();
+      showToast(`${batchSelectedDates.length} tarikh dimasukkan ke Jadual Cuti Sekolah.`);
     }
 
     async function loadSystemData(forceRefresh) {
@@ -998,7 +1009,7 @@
         document.getElementById('staffLabel').textContent = `Staf: ${staffInfo.name} (${staffInfo.initial}) • Sesi 2027`;
 
         populateFilters();
-        if (weeklySlots.length === 0) addSlotRow();
+        if (regular2027Slots.length === 0) addSlotRow();
         renderPreview();
         if (forceRefresh) showToast('Data berjaya dikemas kini dari Google Sheets.');
       } catch (e) {
@@ -1067,6 +1078,37 @@
       renderPreview();
     }
 
+    function updateDualScheduleBanner() {
+      const notice = document.getElementById('dualScheduleNotice');
+      const noticeText = document.getElementById('dualScheduleNoticeText');
+      const shortcutBtn = document.getElementById('switchScheduleShortcutBtn');
+
+      if (!selectedStudentObj) {
+        notice.style.display = 'none';
+        return;
+      }
+
+      const has2027 = regular2027Slots.length > 0;
+      const hasHoliday = holidaySlots.length > 0;
+
+      if (has2027 && hasHoliday) {
+        notice.style.display = 'flex';
+        if (activeCategory === 'regular2027') {
+          noticeText.textContent = `Pelajar ini juga mempunyai ${holidaySlots.length} slot Jadual Cuti Sekolah (dijana berasingan).`;
+          shortcutBtn.textContent = '🗓️ Buka Jadual Cuti Sekolah →';
+        } else {
+          noticeText.textContent = `Pelajar ini juga mempunyai ${regular2027Slots.length} slot Jadual 2027 (dijana berasingan).`;
+          shortcutBtn.textContent = '📅 Buka Jadual 2027 →';
+        }
+      } else {
+        notice.style.display = 'none';
+      }
+    }
+
+    function toggleCategoryShortcut() {
+      setCategory(activeCategory === 'regular2027' ? 'holiday' : 'regular2027');
+    }
+
     function onStudentSelect() {
       const ic = document.getElementById('studentSelect').value;
       document.getElementById('driveLinkBanner').style.display = 'none';
@@ -1088,11 +1130,13 @@
       document.getElementById('studentModeSelect').value = modeMap;
 
       const parsedSubjs = extractStudentSubjects(stu);
+      const subjs2027 = parsedSubjs.filter(s => !isHolidayClassSubject(s));
+      const subjsHoliday = parsedSubjs.filter(s => isHolidayClassSubject(s));
+
       const banner = document.getElementById('studentBanner');
       banner.style.display = 'block';
-      document.getElementById('stuActiveSubjectsText').textContent = parsedSubjs.length > 0
-        ? parsedSubjs.join(', ')
-        : (stu.selectedSubjects || 'Tiada subjek aktif');
+      document.getElementById('stu2027SubjectsText').textContent = subjs2027.length > 0 ? subjs2027.join(', ') : 'Tiada';
+      document.getElementById('stuHolidaySubjectsText').textContent = subjsHoliday.length > 0 ? subjsHoliday.join(', ') : 'Tiada';
       document.getElementById('stuIcText').textContent = stu.icNumber;
       document.getElementById('stuStatusText').textContent = stu.studentStatus;
 
@@ -1145,13 +1189,13 @@
       const holidaySubjs = subjs.filter(s => isHolidayClassSubject(s));
       const defaultDate = document.getElementById('effectiveDateInput').value || '';
 
-      // Jana slot Jadual Mingguan Tetap
-      const newWeekly = [];
+      // 1. Bina Jadual 2027 (untuk subjek 2027 sahaja)
+      const nextRegular = [];
       regularSubjs.forEach(subj => {
         const { matches, targetBranch } = findMasterMatchesForSubject(subj, primaryBranch, level, mode);
         if (matches.length > 0) {
           matches.forEach(m => {
-            newWeekly.push({
+            nextRegular.push({
               subject: subj,
               day: m.day || 'Isnin',
               specificDate: '',
@@ -1161,7 +1205,7 @@
             });
           });
         } else {
-          newWeekly.push({
+          nextRegular.push({
             subject: subj,
             day: 'Isnin',
             specificDate: '',
@@ -1172,13 +1216,13 @@
         }
       });
 
-      // Jana slot Jadual Khas / Cuti Sekolah
-      const newExam = [];
+      // 2. Bina Jadual Lain-Lain / Cuti Sekolah (untuk subjek cuti sekolah sahaja)
+      const nextHoliday = [];
       holidaySubjs.forEach(subj => {
         const { matches, targetBranch } = findMasterMatchesForSubject(subj, primaryBranch, level, mode);
         if (matches.length > 0) {
           matches.forEach(m => {
-            newExam.push({
+            nextHoliday.push({
               subject: subj,
               day: m.day || getMalayDayNameFromIso(defaultDate),
               specificDate: defaultDate,
@@ -1188,7 +1232,7 @@
             });
           });
         } else {
-          newExam.push({
+          nextHoliday.push({
             subject: subj,
             day: getMalayDayNameFromIso(defaultDate),
             specificDate: defaultDate,
@@ -1199,39 +1243,52 @@
         }
       });
 
-      weeklySlots = newWeekly;
-      examSlots = newExam;
+      regular2027Slots = nextRegular;
+      holidaySlots = nextHoliday;
 
-      // Jika pelajar hanya ambil kelas cuti sekolah, terus buka tab Jadual Khas / Cuti Sekolah
+      // Jika pelajar hanya daftar kelas cuti sekolah (tiada subjek 2027), terus buka tab Cuti Sekolah
       if (regularSubjs.length === 0 && holidaySubjs.length > 0) {
-        setScheduleMode('exam');
+        setCategory('holiday');
       } else {
-        renderSlotsEditor();
-        renderPreview();
+        setCategory('regular2027');
       }
 
-      showToast('Slot subjek pelajar berjaya dijana.');
+      if (regularSubjs.length > 0 && holidaySubjs.length > 0) {
+        showToast('2 jadual berasingan dijana: Jadual 2027 & Jadual Cuti Sekolah.');
+      } else {
+        showToast('Slot jadual pelajar berjaya diisi.');
+      }
     }
 
-    function setScheduleMode(mode) {
-      scheduleMode = mode;
-      const isExam = mode === 'exam';
+    function setCategory(cat) {
+      activeCategory = cat;
+      const isHoliday = cat === 'holiday';
 
-      document.getElementById('modeWeeklyBtn').classList.toggle('active', !isExam);
-      document.getElementById('modeExamBtn').classList.toggle('active', isExam);
+      document.getElementById('modeRegularBtn').classList.toggle('active', !isHoliday);
+      document.getElementById('modeHolidayBtn').classList.toggle('active', isHoliday);
 
-      // Papar kotak tarikh cuti sekolah HANYA apabila mod Jadual Khas / Cuti Sekolah dipilih
-      document.getElementById('holidaySectionBox').style.display = isExam ? 'block' : 'none';
+      document.getElementById('holidaySectionBox').style.display = isHoliday ? 'block' : 'none';
+
+      // Kemas kini awalan No. Rujukan supaya 2 jadual tidak bertindih
+      const refInput = document.getElementById('refNoInput');
+      if (isHoliday && refInput.value.startsWith('PTTD/JW/2027/')) {
+        refInput.value = refInput.value.replace('PTTD/JW/2027/', 'PTTD/JK/2026/');
+      } else if (!isHoliday && refInput.value.startsWith('PTTD/JK/2026/')) {
+        refInput.value = refInput.value.replace('PTTD/JK/2026/', 'PTTD/JW/2027/');
+      }
 
       document.getElementById('effectiveDateLabelTitle').textContent =
-        isExam ? 'Tarikh Mula Program / Cuti Sekolah' : 'Tarikh Mula Berkuat Kuasa';
+        isHoliday ? 'Tarikh Mula Program Cuti Sekolah' : 'Tarikh Mula Berkuat Kuasa (Sesi 2027)';
 
       document.getElementById('slotsSectionTitle').textContent =
-        isExam ? '2. Senarai Tarikh & Slot Kelas Cuti Sekolah' : '2. Slot Subjek & Masa Kelas (Mingguan Tetap)';
+        isHoliday ? '2. Slot Jadual Lain-Lain / Cuti Sekolah' : '2. Slot Jadual Kelas 2027';
 
       document.getElementById('previewHeaderTitle').textContent =
-        isExam ? 'Pratonton Jadual Cuti Sekolah (A4 Landscape)' : 'Pratonton Jadual Mingguan (A4 Landscape)';
+        isHoliday ? 'Pratonton Jadual Cuti Sekolah (A4 Landscape)' : 'Pratonton Jadual Kelas 2027 (A4 Landscape)';
 
+      document.getElementById('driveLinkBanner').style.display = 'none';
+
+      updateDualScheduleBanner();
       renderSlotsEditor();
       renderPreview();
     }
@@ -1239,10 +1296,9 @@
     function addSlotRow() {
       const branch = document.getElementById('branchFilter').value || 'Pengkalan';
       const defaultDate = document.getElementById('effectiveDateInput').value || '';
-      const activeList = getActiveSlots();
 
-      if (scheduleMode === 'exam') {
-        activeList.push({
+      if (activeCategory === 'holiday') {
+        holidaySlots.push({
           subject: 'Asas Matematik (Cuti Dis 2026)',
           day: getMalayDayNameFromIso(defaultDate),
           specificDate: defaultDate,
@@ -1251,7 +1307,7 @@
           branch: 'Pengkalan'
         });
       } else {
-        activeList.push({
+        regular2027Slots.push({
           subject: 'Matematik',
           day: 'Isnin',
           specificDate: '',
@@ -1261,13 +1317,14 @@
         });
       }
 
+      updateDualScheduleBanner();
       renderSlotsEditor();
       renderPreview();
     }
 
     function removeSlotRow(idx) {
-      const activeList = getActiveSlots();
-      activeList.splice(idx, 1);
+      getActiveSlots().splice(idx, 1);
+      updateDualScheduleBanner();
       renderSlotsEditor();
       renderPreview();
     }
@@ -1303,7 +1360,7 @@
       for (let i = 0; i < activeList.length; i++) {
         for (let j = i + 1; j < activeList.length; j++) {
           const a = activeList[i], b = activeList[j];
-          const sameDayOrDate = scheduleMode === 'exam'
+          const sameDayOrDate = activeCategory === 'holiday'
             ? (a.specificDate && b.specificDate && a.specificDate === b.specificDate)
             : (a.day === b.day);
           if (sameDayOrDate && a.startTime < b.endTime && b.startTime < a.endTime) {
@@ -1320,12 +1377,14 @@
       const primaryBranch = document.getElementById('branchFilter').value;
       const activeList = getActiveSlots();
       const clashes = detectSlotClashes();
+      const isHoliday = activeCategory === 'holiday';
+      const datalistId = isHoliday ? 'holidaySubjectSuggestions' : 'regularSubjectSuggestions';
       container.innerHTML = '';
 
       if (activeList.length === 0) {
-        container.innerHTML = scheduleMode === 'exam'
-          ? '<div style="font-size:13px;color:var(--muted);padding:10px 0;">Tiada tarikh cuti sekolah lagi. Pilih tarikh di kotak kuning atas dan klik <strong>"✅ Jana Tarikh ke Jadual Cuti Sekolah"</strong> atau klik <strong>"+ Tambah Slot"</strong>.</div>'
-          : '<div style="font-size:13px;color:var(--muted);padding:10px 0;">Tiada slot jadual mingguan. Klik "+ Tambah Slot" di atas.</div>';
+        container.innerHTML = isHoliday
+          ? '<div style="font-size:13px;color:var(--muted);padding:10px 0;">Tiada slot Jadual Cuti Sekolah. Gunakan kotak di atas atau klik "+ Tambah Slot".</div>'
+          : '<div style="font-size:13px;color:var(--muted);padding:10px 0;">Tiada slot Jadual 2027. Klik "+ Tambah Slot" di atas.</div>';
         return;
       }
 
@@ -1335,7 +1394,7 @@
         const div = document.createElement('div');
         div.className = 'slot-item' + (isClash ? ' clash' : '');
 
-        const dayOrDateField = scheduleMode === 'exam'
+        const dayOrDateField = isHoliday
           ? `<div class="field" style="margin:0;">
                <label>Tarikh Kelas</label>
                <input type="date" value="${slot.specificDate || ''}" onchange="updateSlotField(${idx}, 'specificDate', this.value)" />
@@ -1351,7 +1410,7 @@
           <div class="grid-3" style="margin-bottom:8px;">
             <div class="field" style="margin:0;">
               <label>Subjek</label>
-              <input type="text" list="subjectSuggestionsList" value="${slot.subject}" oninput="updateSlotField(${idx}, 'subject', this.value)" />
+              <input type="text" list="${datalistId}" value="${slot.subject}" oninput="updateSlotField(${idx}, 'subject', this.value)" />
             </div>
             ${dayOrDateField}
             <div class="field" style="margin:0;">
@@ -1381,8 +1440,9 @@
 
     function getSortedSlots() {
       const activeList = getActiveSlots();
+      const isHoliday = activeCategory === 'holiday';
       return activeList.slice().sort((a, b) => {
-        if (scheduleMode === 'exam' && a.specificDate !== b.specificDate) {
+        if (isHoliday && a.specificDate !== b.specificDate) {
           return (a.specificDate || '').localeCompare(b.specificDate || '');
         }
         const dA = DAYS_ORDER.indexOf(a.day);
@@ -1409,11 +1469,11 @@
     }
 
     function renderPreview() {
+      const isHoliday = activeCategory === 'holiday';
       const name = document.getElementById('studentNameInput').value.trim().toUpperCase() || '-';
       const ref = document.getElementById('refNoInput').value.trim() || '-';
       const level = document.getElementById('levelFilter').value || '-';
       const dateVal = document.getElementById('effectiveDateInput').value;
-      const mode = document.getElementById('studentModeSelect').value;
       const extraNote = document.getElementById('extraNoteInput').value.trim();
 
       const sorted = getSortedSlots();
@@ -1422,22 +1482,22 @@
       const branchSummary = uniqueBranches.length > 0 ? uniqueBranches.join(' & ') : document.getElementById('branchFilter').value;
 
       document.getElementById('previewDocTitle').textContent =
-        scheduleMode === 'exam'
-          ? 'JADUAL KELAS CUTI SEKOLAH & PROGRAM INTENSIF'
-          : 'JADUAL KELAS & PENGESAHAN PENDAFTARAN SESI 2027';
+        isHoliday
+          ? 'JADUAL KELAS CUTI SEKOLAH'
+          : 'JADUAL KELAS SESI 2027';
 
       document.getElementById('pvName').textContent = name;
       document.getElementById('pvRef').textContent = ref;
       document.getElementById('pvLevel').textContent = level;
-      document.getElementById('pvDateLbl').textContent = scheduleMode === 'exam' ? 'Tarikh Mula' : 'Tarikh Kuat Kuasa';
+      document.getElementById('pvDateLbl').textContent = isHoliday ? 'Tarikh Mula Program' : 'Tarikh Kuat Kuasa';
       document.getElementById('pvDate').textContent = formatMalayDateDisplay(dateVal);
       document.getElementById('pvBranch').textContent = branchSummary;
-      document.getElementById('pvMode').textContent = mode;
+      document.getElementById('pvCategory').textContent = isHoliday ? 'Program Cuti Sekolah' : 'Sesi Akademik 2027';
 
       const thead = document.getElementById('previewTableHead');
       const tbody = document.getElementById('previewTableBody');
 
-      const dayColHeader = scheduleMode === 'exam' ? 'Tarikh &amp; Hari' : 'Hari';
+      const dayColHeader = isHoliday ? 'Tarikh &amp; Hari' : 'Hari';
       thead.innerHTML = `
         <tr>
           <th style="width:24%;">${dayColHeader}</th>
@@ -1452,7 +1512,7 @@
       } else {
         const groups = [];
         sorted.forEach(s => {
-          const groupKey = scheduleMode === 'exam' ? (s.specificDate || s.day) : s.day;
+          const groupKey = isHoliday ? (s.specificDate || s.day) : s.day;
           const lastGroup = groups[groups.length - 1];
           if (lastGroup && lastGroup.key === groupKey) {
             lastGroup.items.push(s);
@@ -1465,7 +1525,7 @@
         groups.forEach((grp, gIdx) => {
           const rowBg = gIdx % 2 === 1 ? '#F8FAFC' : '#FFFFFF';
           grp.items.forEach((s, itemIdx) => {
-            const dayCell = scheduleMode === 'exam' && s.specificDate
+            const dayCell = isHoliday && s.specificDate
               ? `<strong>${formatMalayDateDisplay(s.specificDate)}</strong><br><span style="font-size:12px;color:#475569;">(${s.day})</span>`
               : `<strong>${s.day}</strong>`;
 
@@ -1492,6 +1552,7 @@
     }
 
     function copyWhatsAppText() {
+      const isHoliday = activeCategory === 'holiday';
       const name = document.getElementById('studentNameInput').value.trim().toUpperCase() || 'PELAJAR';
       const level = document.getElementById('levelFilter').value;
       const dateStr = formatMalayDateDisplay(document.getElementById('effectiveDateInput').value);
@@ -1499,9 +1560,9 @@
       const uniqueBranches = [...new Set(sorted.map(s => s.branch).filter(Boolean))];
       const multiBranch = uniqueBranches.length > 1;
 
-      const headerTitle = scheduleMode === 'exam'
+      const headerTitle = isHoliday
         ? `*JADUAL KELAS CUTI SEKOLAH — PUSAT TUISYEN TERAJU DIDIK*`
-        : `*PENGESAHAN JADUAL KELAS — PUSAT TUISYEN TERAJU DIDIK*`;
+        : `*JADUAL KELAS SESI 2027 — PUSAT TUISYEN TERAJU DIDIK*`;
 
       let lines = [
         headerTitle,
@@ -1509,14 +1570,14 @@
         `Nama Pelajar: *${name}*`,
         `Tahap: *${level}*`,
         `Cawangan: *${uniqueBranches.join(' & ') || '-'}*`,
-        `${scheduleMode === 'exam' ? 'Tarikh Mula' : 'Berkuat Kuasa'}: *${dateStr}*`,
+        `${isHoliday ? 'Tarikh Mula' : 'Berkuat Kuasa'}: *${dateStr}*`,
         ``,
-        `*Butiran Jadual Kelas:*`
+        `*Butiran Jadual:*`
       ];
 
       const groups = [];
       sorted.forEach(s => {
-        const groupKey = scheduleMode === 'exam' && s.specificDate
+        const groupKey = isHoliday && s.specificDate
           ? `${formatMalayDateDisplay(s.specificDate)} (${s.day})`
           : s.day;
         const lastGroup = groups[groups.length - 1];
@@ -1560,6 +1621,7 @@
 
       const sorted = getSortedSlots();
       const uniqueBranches = [...new Set(sorted.map(s => s.branch).filter(Boolean))];
+      const isHoliday = activeCategory === 'holiday';
 
       const payload = {
         action: 'saveStudentJadual',
@@ -1570,7 +1632,8 @@
         level: document.getElementById('levelFilter').value,
         primaryBranch: document.getElementById('branchFilter').value,
         branchSummary: uniqueBranches.join(' & ') || document.getElementById('branchFilter').value,
-        scheduleMode: scheduleMode,
+        scheduleCategory: activeCategory,
+        scheduleMode: isHoliday ? 'holiday' : 'regular2027',
         effectiveDateLabel: formatMalayDateDisplay(document.getElementById('effectiveDateInput').value),
         slots: sorted,
         savePdfToDrive: Boolean(selectedStudentObj && selectedStudentObj.icNumber),
@@ -1669,7 +1732,7 @@
               ${ALL_LEVELS.map(l => `<option value="${l}" ${row.level === l ? 'selected' : ''}>${l}</option>`).join('')}
             </select>
           </td>
-          <td><input type="text" list="subjectSuggestionsList" value="${row.subject}" oninput="updateMasterCell(${idx}, 'subject', this.value)" style="width:165px;" /></td>
+          <td><input type="text" value="${row.subject}" oninput="updateMasterCell(${idx}, 'subject', this.value)" style="width:165px;" /></td>
           <td>
             <select onchange="updateMasterCell(${idx}, 'mode', this.value)">
               <option value="Regular" ${row.mode === 'Regular' ? 'selected' : ''}>Regular</option>

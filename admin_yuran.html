@@ -17,16 +17,13 @@
         @media (max-width: 600px) { .container { padding: 16px 14px; } .logo-img { max-width: 100%; } h1 { font-size: 20px; } }
         h1 { color: var(--primary); margin: 0; font-size: 22px; }
         .subtitle { color: #6B7280; font-size: 13.5px; margin: 4px 0 0 0; }
-        .pin-box { max-width: 410px; margin: 20px auto; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; padding: 22px; text-align: left; }
-        .pin-box h3 { margin: 0 0 6px 0; color: var(--primary); text-align: center; }
-        .id-input { font-size: 16px; font-weight: bold; margin-bottom: 12px; }
-        .pin-input { text-align: center; font-size: 20px; letter-spacing: 6px; font-weight: bold; margin-bottom: 12px; }
         .staff-bar { background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 12px 15px; margin-bottom: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
         .staff-badge { background: #1E3A8A; color: #FFFFFF; padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; }
         .btn-small { padding: 7px 12px; border-radius: 6px; border: none; font-size: 12.5px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; }
         .btn-refresh { background: #1E3A8A; color: white; }
         .btn-home-bar { background: #FFFFFF; color: #1E3A8A; border: 1px solid #93C5FD; }
-        .btn-logout { background: #E5E7EB; color: #374151; }
+
+        .session-notice { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; border-radius: 10px; padding: 18px; text-align: center; margin: 16px 0; font-size: 14px; line-height: 1.6; display: none; }
 
         .admin-mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; border-bottom: 2px solid #E5E7EB; padding-bottom: 10px; }
         @media (max-width: 680px) { .admin-mode-tabs { grid-template-columns: 1fr; } }
@@ -63,7 +60,6 @@
         .receipt-row-card.voided { background: #FEF2F2; color: #991B1B; text-decoration: line-through; }
         .btn-void { background: #DC2626; color: white; border: none; padding: 5px 10px; border-radius: 5px; font-size: 11.5px; font-weight: bold; cursor: pointer; white-space: nowrap; }
 
-        /* ADD / DROP PER-SUBJECT GRID */
         .subj-checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 9px; margin-top: 6px; }
         .subj-cb-card { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #F8FAFC; border: 1.5px solid #CBD5E1; padding: 9px 11px; border-radius: 8px; font-size: 13.5px; }
         .subj-cb-card.checked-card { background: #EFF6FF; border-color: #2563EB; }
@@ -71,7 +67,6 @@
         .subj-cb-left input { width: 17px; height: 17px; cursor: pointer; }
         .subj-fmt-select { width: auto; min-width: 112px; padding: 5px 7px; font-size: 12px; border-radius: 5px; border: 1px solid #93C5FD; font-weight: 600; }
 
-        /* COMPARISON BANNER (YURAN LAMA VS BAHARU) */
         .fee-compare-box { background: #F0FDF4; border: 2px solid #10B981; border-radius: 10px; padding: 14px 16px; margin-top: 14px; }
         .fee-compare-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; text-align: center; }
         @media (max-width: 600px) { .fee-compare-grid { grid-template-columns: 1fr; } }
@@ -82,7 +77,6 @@
         .manual-fee-panel { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 14px; margin-top: 14px; }
         .manual-fee-panel-title { font-size: 13px; font-weight: bold; color: #92400E; margin-bottom: 10px; }
 
-        /* MONTHLY OVERRIDE TABLE */
         .month-override-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
         .month-override-table th { background: #1E3A8A; color: #fff; padding: 9px 10px; text-align: left; }
         .month-override-table td { padding: 8px 10px; border-bottom: 1px solid #E5E7EB; vertical-align: middle; }
@@ -117,26 +111,21 @@
         <p class="subtitle">Rekod Pembayaran, Resit PDF, Kemaskini Subjek (Add/Drop) &amp; Pelarasan Bulanan</p>
     </div>
 
-    <div id="pinScreen" class="pin-box">
-        <h3>🔐 Log Masuk Staf Kaunter</h3>
-        <p style="font-size: 13px; color: #4B5563; margin: 0 0 14px 0; text-align: center;">Masukkan No. IC (atau Kod ID Cawangan) dan PIN Peribadi anda.</p>
-        <label for="adminStaffIdInput">No. IC Staf / Kod ID Cawangan *</label>
-        <input type="text" id="adminStaffIdInput" class="id-input" placeholder="Contoh: 901225875018 atau PGadmin03" autocomplete="off">
-        <label for="adminPinInput">PIN Peribadi *</label>
-        <input type="password" id="adminPinInput" class="pin-input" inputmode="numeric" maxlength="8" placeholder="••••" onkeyup="if(event.key==='Enter') loginAdmin()">
-        <button type="button" id="btnLogin" class="btn-submit" style="margin-top: 6px; background: var(--primary);" onclick="loginAdmin()">Masuk Kaunter</button>
+    <div id="sessionNotice" class="session-notice">
+        <div style="font-weight:bold; font-size:15px; margin-bottom:6px;">Sesi Portal Staf Belum Aktif</div>
+        <div id="sessionNoticeText">Sila log masuk melalui Portal Utama Staf terlebih dahulu untuk membuka modul kaunter yuran.</div>
+        <div style="margin-top:12px;"><a href="index.html" class="btn-home">Kembali ke Portal Utama Staf</a></div>
     </div>
 
     <div id="mainCounterScreen" style="display: none;">
         <div class="staff-bar">
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                 <span style="font-size: 13px; font-weight: bold; color: #1E3A8A;">👤 Staf:</span>
-                <span id="staffIdentityBadge" class="staff-badge">-</span>
+                <span id="staffIdentityBadge" class="staff-badge">Memuatkan...</span>
             </div>
             <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                 <button type="button" class="btn-small btn-refresh" onclick="reloadStudentsData(true)">🔄 Segar Semula</button>
                 <a href="index.html" class="btn-small btn-home-bar">← Portal Staf</a>
-                <button type="button" class="btn-small btn-logout" onclick="logoutAdmin()">Keluar</button>
             </div>
         </div>
 
@@ -254,7 +243,6 @@
                 <div id="adminSubjectCheckboxes" class="subj-checkbox-grid"></div>
             </div>
 
-            <!-- PRATONTON YURAN LAMA VS BAHARU -->
             <div class="fee-compare-box">
                 <div style="font-size:13px; font-weight:800; color:#065F46; margin-bottom:8px;">
                     📊 Pratonton Perubahan Yuran Bulanan (Auto-Kira Ikut Subjek &amp; Mod Kelas):
@@ -310,7 +298,7 @@
             </button>
         </form>
 
-        <!-- TAB 3: PELARASAN MANUAL BULANAN (CONTOH: DIS 2026 RM90 + REMARKS) -->
+        <!-- TAB 3: PELARASAN MANUAL BULANAN -->
         <form id="monthlyOverrideForm" onsubmit="submitMonthlyOverrides(event)" style="display: none;">
             <div class="section-title" style="background:#EFF6FF; border-color:#2563EB; color:#1E3A8A;">
                 2. Pelarasan Yuran Manual Mengikut Bulan Tertentu &amp; Remarks
@@ -355,7 +343,7 @@
 <script>
 var FEE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwxKWDGDhJFLzv5bnsg76ZqgDaDJ0yvt0W7jIFr_fNLFZ5Vtrb525xySnrowk8lz2c/exec';
 
-var currentStaffId = '', currentPin = '', activeStaffObj = null, allStudentsList = [], gradeOptions = [], subjectConfigMap = {}, selectedStudentObj = null, currentExpectedTotal = 0, currentAdminMode = 'pay';
+var currentStaffId = '', currentPin = '', activeStaffObj = null, allStudentsList = [], gradeOptions = [], subjectConfigMap = {}, selectedStudentObj = null, currentExpectedTotal = 0, currentAdminMode = 'pay', preferredBranchFromPortal = '';
 
 var ADMIN_MONTH_META = {
     'Dis 2026': { y: 2026, m: 12 },
@@ -389,9 +377,20 @@ function getTodayIsoDate() {
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 
-function safeSetStorage(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
-function safeGetStorage(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
-function safeRemoveStorage(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+function safeGetStorage(k) {
+    try { return sessionStorage.getItem(k) || localStorage.getItem(k) || null; } catch (e) { return null; }
+}
+
+function safeSetStorage(k, v) {
+    try { sessionStorage.setItem(k, v); } catch (e) {}
+    try { localStorage.setItem(k, v); } catch (e) {}
+}
+
+function showSessionNotice(msg) {
+    document.getElementById('mainCounterScreen').style.display = 'none';
+    document.getElementById('sessionNoticeText').innerText = msg || 'Sila log masuk melalui Portal Utama Staf terlebih dahulu untuk membuka modul kaunter yuran.';
+    document.getElementById('sessionNotice').style.display = 'block';
+}
 
 function switchAdminMode(mode) {
     currentAdminMode = mode;
@@ -406,39 +405,41 @@ function switchAdminMode(mode) {
     }
 }
 
-function loginAdmin(savedId, savedPin) {
-    var staffId = (savedId || document.getElementById('adminStaffIdInput').value).trim();
-    var pin = (savedPin || document.getElementById('adminPinInput').value).trim();
-    if (!staffId || !pin) { alert('Sila masukkan No. IC / Kod ID Cawangan dan PIN Peribadi anda.'); return; }
+function initFromPortalSession() {
+    var urlParams = new URLSearchParams(window.location.search || '');
+    var staffId = (urlParams.get('staffId') || safeGetStorage('pttd_staff_id') || safeGetStorage('staffId') || '').trim();
+    var pin = (urlParams.get('pin') || safeGetStorage('pttd_admin_pin') || safeGetStorage('pttd_staff_pin') || safeGetStorage('staffPin') || '').trim();
+    preferredBranchFromPortal = (urlParams.get('branch') || safeGetStorage('pttd_active_branch') || '').trim();
 
-    var btn = document.getElementById('btnLogin');
-    btn.innerText = 'Mengesahkan Identiti & Memuatkan Data...';
-    btn.disabled = true;
+    if (!staffId || !pin) {
+        showSessionNotice('Sesi log masuk staf dari portal utama tidak ditemui. Sila log masuk di Portal Utama Staf dahulu.');
+        return;
+    }
+
+    currentStaffId = staffId;
+    currentPin = pin;
+    safeSetStorage('pttd_staff_id', staffId);
+    safeSetStorage('pttd_admin_pin', pin);
+
+    document.getElementById('sessionNotice').style.display = 'none';
+    document.getElementById('mainCounterScreen').style.display = 'block';
+    document.getElementById('paymentDateInput').value = getTodayIsoDate();
+    document.getElementById('subjNotifyDateInput').value = getTodayIsoDate();
 
     fetch(FEE_SCRIPT_URL + '?action=adminInit&staffId=' + encodeURIComponent(staffId) + '&pin=' + encodeURIComponent(pin))
     .then(function(res) { return res.json(); })
     .then(function(data) {
-        btn.innerText = 'Masuk Kaunter';
-        btn.disabled = false;
         if (!data.success) {
-            safeRemoveStorage('pttd_staff_id');
-            safeRemoveStorage('pttd_admin_pin');
-            alert('❌ ' + (data.message || 'ID Staf atau PIN tidak sah.'));
+            showSessionNotice(data.message || 'Sesi log masuk staf tidak sah. Sila log masuk semula di Portal Utama Staf.');
             return;
         }
 
-        currentStaffId = staffId;
-        currentPin = pin;
         activeStaffObj = data.staff;
-        safeSetStorage('pttd_staff_id', staffId);
-        safeSetStorage('pttd_admin_pin', pin);
         allStudentsList = data.students || [];
         gradeOptions = data.grades || [];
         subjectConfigMap = data.subjectConfig || {};
 
         document.getElementById('staffIdentityBadge').innerText = activeStaffObj.name.toUpperCase() + ' (' + activeStaffObj.initial + ')';
-        document.getElementById('paymentDateInput').value = getTodayIsoDate();
-        document.getElementById('subjNotifyDateInput').value = getTodayIsoDate();
 
         var branchSelect = document.getElementById('branchFilter');
         branchSelect.innerHTML = '';
@@ -446,6 +447,9 @@ function loginAdmin(savedId, savedPin) {
             var opt = document.createElement('option'); opt.value = b; opt.textContent = b;
             branchSelect.appendChild(opt);
         });
+        if (preferredBranchFromPortal && (activeStaffObj.branches || []).indexOf(preferredBranchFromPortal) > -1) {
+            branchSelect.value = preferredBranchFromPortal;
+        }
         branchSelect.disabled = (activeStaffObj.branches || []).length <= 1;
 
         var gradeFilter = document.getElementById('gradeFilter');
@@ -455,17 +459,11 @@ function loginAdmin(savedId, savedPin) {
             gradeFilter.appendChild(opt);
         });
 
-        document.getElementById('pinScreen').style.display = 'none';
-        document.getElementById('mainCounterScreen').style.display = 'block';
         filterStudentsDropdown();
     })
-    .catch(function(err) { btn.innerText = 'Masuk Kaunter'; btn.disabled = false; alert('Ralat pelayan: ' + err.message); });
-}
-
-function logoutAdmin() {
-    safeRemoveStorage('pttd_staff_id');
-    safeRemoveStorage('pttd_admin_pin');
-    window.location.href = 'index.html';
+    .catch(function(err) {
+        showSessionNotice('Ralat memuatkan data kaunter: ' + err.message);
+    });
 }
 
 function reloadStudentsData(showAlert, keepIc) {
@@ -555,9 +553,6 @@ function onSelectStudent() {
     switchAdminMode(currentAdminMode);
 }
 
-// =========================================================================
-// KIRAAN YURAN AUTOMATIK DI FRONTEND UNTUK PRATONTON ADD/DROP
-// =========================================================================
 function computeClientTieredRegularFee(grade, regularSubjects, hasAsasMath, hasAlgebra) {
     var g = String(grade || '').trim();
     var isPrimaryOrF1 = (g.indexOf('Tahun') === 0 || g === 'Form 1');
@@ -649,7 +644,6 @@ function previewAddDropCalculation() {
         newAutoMonthly = computeClientTieredRegularFee(grade, biasRegular, biasHasAsas, biasHasAlg) + sgExtra + persExtra;
     }
 
-    // Kira yuran bahan baharu
     var mat50List = ['Matematik', 'Matematik Tambahan', 'Fizik'];
     var mat50Count = 0;
     chosenSubjs.forEach(function(s) { if (mat50List.indexOf(s) > -1) mat50Count++; });
@@ -707,7 +701,6 @@ function renderAdminSubjectEditor(stu) {
         `;
     }).join('');
 
-    // Isi dropdown Bulan Mula Berkuat Kuasa
     var effSel = document.getElementById('subjEffectiveMonthSelect');
     var mKeys = stu.billItems.filter(function(b) { return ADMIN_MONTH_META[b.key]; }).map(function(b) { return b.key; });
     if (mKeys.length === 0) {
@@ -808,9 +801,6 @@ function submitSubjectChange(e) {
     .catch(function(err) { btn.innerText = '💾 Simpan Kemaskini Subjek & Selaraskan Yuran'; btn.disabled = false; alert('Ralat: ' + err.message); });
 }
 
-// =========================================================================
-// TAB 3: PELARASAN MANUAL BULANAN
-// =========================================================================
 function renderMonthlyOverrideEditor(stu) {
     var tbody = document.getElementById('monthlyOverrideTbody');
     var overridesMap = stu.monthOverrides || {};
@@ -1112,11 +1102,7 @@ function resetForNextPayment() {
     reloadStudentsData(false);
 }
 
-window.addEventListener('DOMContentLoaded', function() {
-    var sId = safeGetStorage('pttd_staff_id');
-    var sPin = safeGetStorage('pttd_admin_pin');
-    if (sId && sPin) loginAdmin(sId, sPin);
-});
+window.addEventListener('DOMContentLoaded', initFromPortalSession);
 </script>
 </body>
 </html>

@@ -45,6 +45,12 @@
         .badge-lama { background: #D1FAE5; color: #065F46; }
         .badge-baru { background: #FEF3C7; color: #92400E; }
 
+        .void-followup-banner { display: none; background: #FEF2F2; border: 1.5px solid #FCA5A5; border-radius: 8px; padding: 13px 15px; margin-top: 14px; color: #991B1B; font-size: 13.5px; line-height: 1.55; }
+        .void-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .btn-void-rerecord { background: #DC2626; color: #FFFFFF; border: none; padding: 8px 13px; border-radius: 6px; font-size: 12.5px; font-weight: bold; cursor: pointer; }
+        .btn-void-pdf-link { background: #FFFFFF; color: #991B1B; border: 1px solid #DC2626; padding: 7px 12px; border-radius: 6px; font-size: 12.5px; font-weight: bold; text-decoration: none; display: inline-block; }
+        .btn-void-dismiss { background: #F3F4F6; color: #374151; border: 1px solid #D1D5DB; padding: 7px 11px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+
         .bill-list-box { border: 1px solid #E5E7EB; border-radius: 8px; overflow: hidden; margin-top: 8px; }
         .bill-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-bottom: 1px solid #E5E7EB; cursor: pointer; }
         .bill-item:last-child { border-bottom: none; }
@@ -57,8 +63,10 @@
         .paid-history-toggle { font-size: 13px; color: #059669; font-weight: bold; cursor: pointer; margin-top: 12px; display: inline-block; }
         .paid-history-box { display: none; background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 12px; margin-top: 8px; font-size: 12.5px; }
         .receipt-row-card { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #E5E7EB; background: #FFFFFF; border-radius: 6px; margin-bottom: 6px; }
-        .receipt-row-card.voided { background: #FEF2F2; color: #991B1B; text-decoration: line-through; }
+        .receipt-row-card.voided { background: #FEF2F2; color: #991B1B; }
+        .receipt-row-card.voided .voided-text { text-decoration: line-through; }
         .btn-void { background: #DC2626; color: white; border: none; padding: 5px 10px; border-radius: 5px; font-size: 11.5px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+        .btn-pdf-mini { background: #FFFFFF; color: #991B1B; border: 1px solid #DC2626; padding: 4px 9px; border-radius: 5px; font-size: 11px; font-weight: bold; text-decoration: none; white-space: nowrap; }
 
         .subj-checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 9px; margin-top: 6px; }
         .subj-cb-card { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #F8FAFC; border: 1.5px solid #CBD5E1; padding: 9px 11px; border-radius: 8px; font-size: 13.5px; }
@@ -92,11 +100,13 @@
         .proof-box { background: #FAF5FF; border: 1px dashed #A855F7; border-radius: 8px; padding: 14px; margin-top: 14px; }
         .btn-submit { background: var(--success); color: white; border: none; padding: 14px 20px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 20px; }
         .btn-submit:disabled { background: #9CA3AF; cursor: not-allowed; }
-        .receipt-success-card { display: none; background: #F0FDF4; border: 2px solid #10B981; border-radius: 10px; padding: 22px; text-align: center; }
+        .receipt-success-card { display: none; background: #F0FDF4; border: 2px solid #10B981; border-radius: 10px; padding: 22px; text-align: center; margin-top: 16px; }
         .receipt-details-box { background: white; border: 1px solid #D1FAE5; border-radius: 8px; padding: 15px; text-align: left; margin: 15px 0; font-size: 14px; line-height: 1.7; }
-        .action-btn-group { display: flex; flex-direction: column; gap: 10px; max-width: 360px; margin: 18px auto 0 auto; }
+        .void-replacement-notice { background: #FEF2F2; border: 1px solid #FCA5A5; border-radius: 8px; padding: 11px 13px; margin-bottom: 12px; color: #991B1B; font-size: 13px; text-align: left; line-height: 1.5; }
+        .action-btn-group { display: flex; flex-direction: column; gap: 10px; max-width: 390px; margin: 18px auto 0 auto; }
         .btn-action { display: block; padding: 12px 16px; border-radius: 7px; font-weight: bold; font-size: 14.5px; text-decoration: none; text-align: center; border: none; cursor: pointer; }
         .btn-pdf { background: #1E3A8A; color: white; }
+        .btn-void-pdf { background: #991B1B; color: white; }
         .btn-wa { background: #16A34A; color: white; }
         .btn-drive { background: #D97706; color: white; }
         .btn-next { background: #374151; color: white; }
@@ -157,9 +167,15 @@
 
         <div id="studentProfileCard" class="student-profile-card"></div>
 
+        <!-- PANEL TINDAKAN SUSULAN SELEPAS RESIT DI-VOID -->
+        <div id="voidFollowupBanner" class="void-followup-banner">
+            <div id="voidFollowupText"></div>
+            <div id="voidFollowupActions" class="void-banner-actions"></div>
+        </div>
+
         <!-- TAB 1: KAUNTER BAYARAN & RESIT -->
         <form id="paymentForm" onsubmit="submitPayment(event)" style="display: none;">
-            <div class="section-title">2. Pilih Item Yuran Yang Hendak Dibayar</div>
+            <div class="section-title" id="paymentItemsSectionTitle">2. Pilih Item Yuran Yang Hendak Dibayar</div>
             <div id="unpaidItemsContainer" class="bill-list-box"></div>
 
             <div id="paidHistoryToggle" class="paid-history-toggle" onclick="togglePaidHistory()">
@@ -216,7 +232,7 @@
         <!-- TAB 2: KEMASKINI SUBJEK (ADD / DROP KEKAL) -->
         <form id="subjectChangeForm" onsubmit="submitSubjectChange(event)" style="display: none;">
             <div class="section-title" style="background:#FEF3C7; border-color:#D97706; color:#92400E;">
-                2. Kemaskini Subjek (Add / Drop Kekal) &amp; Pratonton Perubahan Yuran
+2. Kemaskini Subjek (Add / Drop Kekal) &amp; Pratonton Perubahan Yuran
             </div>
 
             <div class="grid-3">
@@ -301,7 +317,7 @@
         <!-- TAB 3: PELARASAN MANUAL BULANAN -->
         <form id="monthlyOverrideForm" onsubmit="submitMonthlyOverrides(event)" style="display: none;">
             <div class="section-title" style="background:#EFF6FF; border-color:#2563EB; color:#1E3A8A;">
-                2. Pelarasan Yuran Manual Mengikut Bulan Tertentu &amp; Remarks
+2. Pelarasan Yuran Manual Mengikut Bulan Tertentu &amp; Remarks
             </div>
             <p style="font-size:13px; color:#4B5563; margin:0 0 10px 0; line-height:1.5;">
                 Gunakan bahagian ini jika pelajar hanya mengubah yuran untuk <strong>bulan tertentu sahaja</strong> (contoh: Disember 2026 ambil 2 subjek RM 90.00 dahulu, pakej penuh bermula Januari). Subjek kekal pelajar tidak akan berubah.
@@ -329,9 +345,11 @@
         <div id="receiptSuccessScreen" class="receipt-success-card">
             <div style="font-size: 38px; margin-bottom: 6px;">✅</div>
             <h2 style="color: #065F46; margin: 0 0 6px 0;">Pembayaran Berjaya Direkodkan!</h2>
+            <div id="voidReplacementSuccessNotice" class="void-replacement-notice" style="display:none;"></div>
             <div id="receiptSummaryDetails" class="receipt-details-box"></div>
             <div class="action-btn-group">
-                <a id="btnOpenPdf" href="#" target="_blank" rel="noopener noreferrer" class="btn-action btn-pdf">📄 Buka / Muat Turun Resit Rasmi PDF</a>
+                <a id="btnOpenPdf" href="#" target="_blank" rel="noopener noreferrer" class="btn-action btn-pdf">📄 Buka / Muat Turun Resit Rasmi PDF (SAH)</a>
+                <a id="btnOpenVoidPdf" href="#" target="_blank" rel="noopener noreferrer" class="btn-action btn-void-pdf" style="display:none;">🚫 Buka / Semak PDF Resit Lama (VOID)</a>
                 <a id="btnSendWhatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn-action btn-wa">💬 Hantar Resit ke WhatsApp Penjaga</a>
                 <a id="btnOpenDriveFolder" href="#" target="_blank" rel="noopener noreferrer" class="btn-action btn-drive">📁 Buka Folder Google Drive Pelajar</a>
                 <button type="button" class="btn-action btn-next" onclick="resetForNextPayment()">➕ Rekod Bayaran Pelajar Seterusnya</button>
@@ -344,6 +362,7 @@
 var FEE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwxKWDGDhJFLzv5bnsg76ZqgDaDJ0yvt0W7jIFr_fNLFZ5Vtrb525xySnrowk8lz2c/exec';
 
 var currentStaffId = '', currentPin = '', activeStaffObj = null, allStudentsList = [], gradeOptions = [], subjectConfigMap = {}, selectedStudentObj = null, currentExpectedTotal = 0, currentAdminMode = 'pay', preferredBranchFromPortal = '';
+var lastVoidContext = null; // Simpan rekod VOID sementara bagi pelajar semasa untuk proses rekod semula
 
 var ADMIN_MONTH_META = {
     'Dis 2026': { y: 2026, m: 12 },
@@ -359,6 +378,43 @@ var ADMIN_MONTH_META = {
     'Okt 2027': { y: 2027, m: 10 },
     'Nov 2027': { y: 2027, m: 11 }
 };
+
+function clearLastVoidContext() {
+    lastVoidContext = null;
+    var banner = document.getElementById('voidFollowupBanner');
+    if (banner) banner.style.display = 'none';
+}
+
+function renderVoidFollowupBanner() {
+    var banner = document.getElementById('voidFollowupBanner');
+    var textEl = document.getElementById('voidFollowupText');
+    var actEl = document.getElementById('voidFollowupActions');
+    if (!banner || !textEl || !actEl) return;
+
+    if (!lastVoidContext || !selectedStudentObj || lastVoidContext.icNumber !== selectedStudentObj.icNumber) {
+        banner.style.display = 'none';
+        return;
+    }
+
+    textEl.innerHTML =
+        '<strong>🚫 Resit ' + lastVoidContext.receiptNo + ' telah ditanda VOID</strong> untuk <strong>' + selectedStudentObj.studentName.toUpperCase() + '</strong>.<br>' +
+        '<span>Sebab VOID: <em>' + lastVoidContext.voidReason + '</em>. Anda boleh rekod semula yuran yang betul di bawah supaya draf WhatsApp penjaga menyertakan kedua-dua pautan resit baharu &amp; resit VOID.</span>';
+
+    var html = '<button type="button" class="btn-void-rerecord" onclick="focusReRecordAfterVoid()">🔄 Rekod Semula Yuran Sekarang</button>';
+    if (lastVoidContext.voidPdfUrl) {
+        html += '<a href="' + lastVoidContext.voidPdfUrl + '" target="_blank" rel="noopener noreferrer" class="btn-void-pdf-link">📄 Lihat PDF Resit VOID ↗</a>';
+    }
+    html += '<button type="button" class="btn-void-dismiss" onclick="clearLastVoidContext()">Tutup Notis</button>';
+
+    actEl.innerHTML = html;
+    banner.style.display = 'block';
+}
+
+function focusReRecordAfterVoid() {
+    switchAdminMode('pay');
+    var titleEl = document.getElementById('paymentItemsSectionTitle');
+    if (titleEl) titleEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 
 function isItemOverdueBy7th(itemKey) {
     var meta = ADMIN_MONTH_META[itemKey];
@@ -477,7 +533,7 @@ function reloadStudentsData(showAlert, keepIc) {
             allStudentsList = data.students || [];
             document.getElementById('branchFilter').value = prevBranch;
             document.getElementById('gradeFilter').value = prevGrade;
-            filterStudentsDropdown();
+            filterStudentsDropdown(keepIc);
             if (keepIc) {
                 document.getElementById('studentSelect').value = keepIc;
                 onSelectStudent();
@@ -487,11 +543,13 @@ function reloadStudentsData(showAlert, keepIc) {
     });
 }
 
-function filterStudentsDropdown() {
+function filterStudentsDropdown(preserveVoidForIc) {
     var branch = document.getElementById('branchFilter').value;
     var grade = document.getElementById('gradeFilter').value;
     var stuSelect = document.getElementById('studentSelect');
     var countBadge = document.getElementById('studentCountBadge');
+
+    if (!preserveVoidForIc) clearLastVoidContext();
 
     document.getElementById('studentProfileCard').style.display = 'none';
     document.getElementById('paymentForm').style.display = 'none';
@@ -521,12 +579,17 @@ function onSelectStudent() {
     var ic = document.getElementById('studentSelect').value;
     var profileCard = document.getElementById('studentProfileCard');
     if (!ic) {
+        clearLastVoidContext();
         profileCard.style.display = 'none';
         document.getElementById('paymentForm').style.display = 'none';
         document.getElementById('subjectChangeForm').style.display = 'none';
         document.getElementById('monthlyOverrideForm').style.display = 'none';
         selectedStudentObj = null;
         return;
+    }
+
+    if (lastVoidContext && lastVoidContext.icNumber !== ic) {
+        clearLastVoidContext();
     }
 
     selectedStudentObj = allStudentsList.find(function(s) { return s.icNumber === ic; });
@@ -547,6 +610,7 @@ function onSelectStudent() {
     document.getElementById('paymentDateInput').value = getTodayIsoDate();
     document.getElementById('subjNotifyDateInput').value = getTodayIsoDate();
 
+    renderVoidFollowupBanner();
     renderStudentBillItems(selectedStudentObj);
     renderAdminSubjectEditor(selectedStudentObj);
     renderMonthlyOverrideEditor(selectedStudentObj);
@@ -927,7 +991,15 @@ function renderStudentBillItems(stu) {
     } else {
         paidBox.innerHTML = receipts.map(function(r) {
             if (r.isVoid) {
-                return `<div class="receipt-row-card voided"><div><strong>${r.receiptNo}</strong> (${r.dateStr}) — ${r.itemsStr} [RM ${r.paidAmt.toFixed(2)}]<br><small>${r.statusResit}</small></div></div>`;
+                var voidLinkBtn = r.voidPdfUrl
+                    ? `<a href="${r.voidPdfUrl}" target="_blank" rel="noopener noreferrer" class="btn-pdf-mini">📄 PDF VOID</a>`
+                    : '';
+                return `
+                    <div class="receipt-row-card voided">
+                        <div class="voided-text"><strong>${r.receiptNo}</strong> (${r.dateStr}) — ${r.itemsStr} [RM ${r.paidAmt.toFixed(2)}]<br><small>${r.statusResit}</small></div>
+                        ${voidLinkBtn}
+                    </div>
+                `;
             }
             return `
                 <div class="receipt-row-card">
@@ -950,6 +1022,9 @@ function voidStudentReceipt(receiptNo) {
     if (reason === null) return;
     if (!reason.trim()) { alert('Sila nyatakan sebab pembatalan.'); return; }
 
+    var targetStudentIc = selectedStudentObj.icNumber;
+    var targetStudentName = selectedStudentObj.studentName;
+
     fetch(FEE_SCRIPT_URL, {
         method: 'POST',
         body: JSON.stringify({
@@ -958,7 +1033,7 @@ function voidStudentReceipt(receiptNo) {
             pin: currentPin,
             branch: selectedStudentObj.branchSelect,
             grade2027: selectedStudentObj.grade2027,
-            icNumber: selectedStudentObj.icNumber,
+            icNumber: targetStudentIc,
             receiptNo: receiptNo,
             reason: reason.trim()
         })
@@ -966,8 +1041,17 @@ function voidStudentReceipt(receiptNo) {
     .then(function(res) { return res.json(); })
     .then(function(data) {
         if (!data.success) { alert('❌ ' + data.message); return; }
-        alert('✅ ' + data.message);
-        reloadStudentsData(false, selectedStudentObj.icNumber);
+
+        lastVoidContext = {
+            icNumber: targetStudentIc,
+            studentName: targetStudentName,
+            receiptNo: data.receiptNo || receiptNo,
+            voidReason: data.voidReason || reason.trim(),
+            voidPdfUrl: data.voidPdfUrl || ''
+        };
+
+        alert('✅ ' + data.message + '\n\nAnda boleh terus rekod semula bayaran yang betul supaya mesej WhatsApp menyertakan pautan Resit Baharu dan Resit VOID.');
+        reloadStudentsData(false, targetStudentIc);
     })
     .catch(function(err) { alert('Ralat: ' + err.message); });
 }
@@ -1059,8 +1143,31 @@ async function submitPayment(e) {
         btn.disabled = false;
         if (!resData.success) { alert('❌ Ralat: ' + resData.message); return; }
 
+        var isVoidReplacement = Boolean(lastVoidContext && lastVoidContext.icNumber === selectedStudentObj.icNumber);
+        var voidCtxSnapshot = isVoidReplacement ? Object.assign({}, lastVoidContext) : null;
+
+        document.getElementById('voidFollowupBanner').style.display = 'none';
         document.getElementById('paymentForm').style.display = 'none';
         document.getElementById('receiptSuccessScreen').style.display = 'block';
+
+        var replacementNoticeEl = document.getElementById('voidReplacementSuccessNotice');
+        var btnVoidPdfEl = document.getElementById('btnOpenVoidPdf');
+        if (isVoidReplacement && voidCtxSnapshot) {
+            replacementNoticeEl.innerHTML =
+                '<strong>🔄 Gantian Resit VOID:</strong> Resit baharu <strong>' + resData.receiptNo + '</strong> menggantikan resit lama <strong>' + voidCtxSnapshot.receiptNo + '</strong> yang telah dibatalkan (VOID).' +
+                (voidCtxSnapshot.voidReason ? ('<br><small>Sebab pembatalan: ' + voidCtxSnapshot.voidReason + '</small>') : '');
+            replacementNoticeEl.style.display = 'block';
+
+            if (voidCtxSnapshot.voidPdfUrl) {
+                btnVoidPdfEl.href = voidCtxSnapshot.voidPdfUrl;
+                btnVoidPdfEl.style.display = 'block';
+            } else {
+                btnVoidPdfEl.style.display = 'none';
+            }
+        } else {
+            replacementNoticeEl.style.display = 'none';
+            btnVoidPdfEl.style.display = 'none';
+        }
 
         var balText = balanceAmt > 0 ? '<span style="color:#DC2626; font-weight:bold;">RM ' + balanceAmt.toFixed(2) + '</span>' : '<span style="color:#059669; font-weight:bold;">RM 0.00 (Selesai)</span>';
         document.getElementById('receiptSummaryDetails').innerHTML = `
@@ -1080,11 +1187,29 @@ async function submitPayment(e) {
         var waPhone = rawPhone.replace(/[^0-9]/g, '');
         if (waPhone.indexOf('0') === 0) waPhone = '6' + waPhone;
 
-        var waText = "Assalamualaikum / Salam Sejahtera Tuan/Puan *" + selectedStudentObj.guardianName.toUpperCase() + "*,\n\n" +
+        var waText = '';
+        if (isVoidReplacement && voidCtxSnapshot) {
+            waText = "Assalamualaikum / Salam Sejahtera Tuan/Puan *" + selectedStudentObj.guardianName.toUpperCase() + "*,\n\n" +
+                     "Makluman pembetulan rekod pembayaran yuran *Pusat Tuisyen Teraju Didik (" + selectedStudentObj.branchSelect + ")* bagi *" + selectedStudentObj.studentName.toUpperCase() + "* (" + selectedStudentObj.grade2027 + "):\n\n" +
+                     "✅ *RESIT BAHARU (SAH):* " + resData.receiptNo + "\n" +
+                     "*Tarikh Bayaran:* " + resData.paymentDateStr + "\n" +
+                     "*Butiran:*\n" + itemsSummaryLines + "\n" +
+                     "*Jumlah Dibayar:* RM " + paidAmt.toFixed(2) + " (" + mode + ")\n" +
+                     "*Baki Tertunggak:* RM " + balanceAmt.toFixed(2) + "\n" +
+                     "📄 *Muat Turun Resit Baharu (SAH):*\n" + resData.pdfUrl + "\n\n" +
+                     "🚫 *RESIT LAMA (VOID / DIBATALKAN):* " + voidCtxSnapshot.receiptNo + "\n" +
+                     (voidCtxSnapshot.voidPdfUrl ? ("📄 *Salinan Resit VOID (Untuk Rujukan):*\n" + voidCtxSnapshot.voidPdfUrl + "\n\n") : "\n") +
+                     "Mohon rujuk *Resit Baharu (" + resData.receiptNo + ")* sebagai rekod rasmi yang sah. Resit lama bertanda VOID tidak lagi sah digunakan. Terima kasih.";
+        } else {
+            waText = "Assalamualaikum / Salam Sejahtera Tuan/Puan *" + selectedStudentObj.guardianName.toUpperCase() + "*,\n\n" +
                      "Terima kasih atas pembayaran yuran *Pusat Tuisyen Teraju Didik (" + selectedStudentObj.branchSelect + ")* .\n\n" +
                      "*No. Resit:* " + resData.receiptNo + "\n*Tarikh Bayaran:* " + resData.paymentDateStr + "\n*Nama Pelajar:* " + selectedStudentObj.studentName.toUpperCase() + " (" + selectedStudentObj.grade2027 + ")\n" +
                      "*Butiran:*\n" + itemsSummaryLines + "\n\n*Jumlah Dibayar:* RM " + paidAmt.toFixed(2) + " (" + mode + ")\n*Baki Tertunggak:* RM " + balanceAmt.toFixed(2) + "\n\n" +
                      "📄 *Muat Turun Resit Rasmi PDF:*\n" + resData.pdfUrl + "\n\nTerima kasih.";
+        }
+
+        // Kosongkan konteks VOID selepas resit gantian dijana supaya transaksi seterusnya bersih
+        lastVoidContext = null;
 
         var btnWa = document.getElementById('btnSendWhatsapp');
         if (waPhone && waPhone.length >= 10) { btnWa.href = "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(waText); btnWa.style.display = 'block'; }
@@ -1095,6 +1220,7 @@ async function submitPayment(e) {
 }
 
 function resetForNextPayment() {
+    clearLastVoidContext();
     document.getElementById('receiptSuccessScreen').style.display = 'none';
     document.getElementById('paymentForm').reset();
     document.getElementById('paymentDateInput').value = getTodayIsoDate();

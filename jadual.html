@@ -451,7 +451,7 @@
 </head>
 <body>
 
-  <!-- SENARAI CADANGAN SUBJEK JADUAL 2027 (TERMASUK KELAS ASAS & INTENSIF ALGEBRA 2027) -->
+  <!-- SENARAI CADANGAN SUBJEK JADUAL 2027 -->
   <datalist id="regularSubjectSuggestions">
     <option value="Bahasa Melayu"></option>
     <option value="Bahasa Inggeris"></option>
@@ -464,6 +464,7 @@
     <option value="Kimia"></option>
     <option value="Biologi"></option>
     <option value="Perniagaan"></option>
+    <option value="Prinsip Perakaunan"></option>
     <option value="Prinsip Akaun"></option>
     <option value="Membaca BM"></option>
     <option value="Membaca BI"></option>
@@ -546,8 +547,11 @@
           <input type="text" id="studentNameInput" placeholder="Contoh: AHMAD DANISH BIN ALI" oninput="renderPreview()" />
         </div>
         <div class="field">
-          <label>No. Rujukan Surat / Slip</label>
-          <input type="text" id="refNoInput" value="PTTD/JW/2027/001" oninput="renderPreview()" />
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span>No. Rujukan (Auto)</span>
+            <span style="font-size:10.5px;color:#059669;font-weight:700;">Automatik</span>
+          </label>
+          <input type="text" id="refNoInput" value="PTTD/JW/2027/029" readonly style="background:#F8FAFC;color:#0F2544;font-weight:700;cursor:default;" />
         </div>
       </div>
 
@@ -562,6 +566,7 @@
             <option value="Regular">Regular (Kelas Biasa)</option>
             <option value="Small Group">Small Group (Kumpulan Kecil)</option>
             <option value="Personal">Personal (One-to-One)</option>
+            <option value="Mixed">Mixed / Campuran</option>
           </select>
         </div>
       </div>
@@ -646,8 +651,9 @@
       <div class="card-header" style="margin-top:16px;">
         <h3 class="card-title" id="slotsSectionTitle">2. Slot Jadual Kelas 2027</h3>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn btn-outline btn-sm" onclick="reapplyMasterSlotsForStudent()">⚡ Auto-Isi Master Jadual</button>
-          <button class="btn btn-primary btn-sm" onclick="addSlotRow()">+ Tambah Slot</button>
+          <button class="btn btn-outline btn-sm" onclick="reapplyMasterSlotsForStudent()" title="Isi semula semua subjek pelajar dari Master Jadual">⚡ Auto-Isi Master</button>
+          <button class="btn btn-outline btn-sm" onclick="openPickMasterSlotModal()" title="Pilih & tambah slot kelas campur (Mix Class / Cawangan Lain) dari Master Jadual">➕ Tambah dari Master</button>
+          <button class="btn btn-primary btn-sm" onclick="addSlotRow()">+ Slot Manual</button>
         </div>
       </div>
 
@@ -688,7 +694,7 @@
               <td class="lbl">Nama Pelajar</td>
               <td id="pvName" style="font-weight:700;">-</td>
               <td class="lbl">No. Rujukan</td>
-              <td id="pvRef">PTTD/JW/2027/001</td>
+              <td id="pvRef">PTTD/JW/2027/029</td>
             </tr>
             <tr>
               <td class="lbl">Tahun / Tingkatan</td>
@@ -715,6 +721,53 @@
     </div>
   </div>
 
+  <!-- MODAL PILIH SLOT MIX CLASS DARI MASTER JADUAL -->
+  <div class="modal-backdrop" id="pickMasterSlotModal">
+    <div class="modal-box" style="max-width:780px;">
+      <div class="modal-head">
+        <strong style="font-size:15px;">➕ Tambah Slot Mix Class / Cawangan Lain dari Master Jadual</strong>
+        <button class="btn btn-ghost btn-sm" onclick="closePickMasterSlotModal()">✕ Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <select id="pickBranchFilter" onchange="renderPickMasterTable()" style="padding:7px 10px;border-radius:7px;border:1px solid var(--border);">
+            <option value="ALL">Semua Cawangan</option>
+            <option value="Pengkalan">Pengkalan</option>
+            <option value="Pasir Puteh">Pasir Puteh</option>
+            <option value="Online">Online</option>
+          </select>
+          <select id="pickLevelFilter" onchange="renderPickMasterTable()" style="padding:7px 10px;border-radius:7px;border:1px solid var(--border);">
+            <option value="ALL">Semua Tahap</option>
+          </select>
+          <select id="pickModeFilter" onchange="renderPickMasterTable()" style="padding:7px 10px;border-radius:7px;border:1px solid var(--border);">
+            <option value="ALL">Semua Mod</option>
+            <option value="Regular">Regular</option>
+            <option value="Small Group">Small Group</option>
+            <option value="Personal">Personal</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="a4-table" style="font-size:12.5px;">
+            <thead>
+              <tr>
+                <th>Cawangan</th>
+                <th>Tahap</th>
+                <th>Subjek</th>
+                <th>Mod</th>
+                <th>Hari &amp; Masa</th>
+                <th>Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="pickMasterTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closePickMasterSlotModal()">Selesai</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL MASTER JADUAL -->
   <div class="modal-backdrop" id="masterModal">
     <div class="modal-box">
@@ -724,7 +777,7 @@
       </div>
       <div class="modal-body">
         <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:#1E3A8A;">
-          <strong>Tip Master Jadual:</strong> Tetapkan <strong>Kelas Asas</strong> di bawah cawangan <strong>Pengkalan</strong>, dan <strong>Kelas Intensif Algebra</strong> di bawah cawangan <strong>Pasir Puteh</strong>. Sistem akan memadankan cawangan tersebut secara automatik.
+          <strong>Tip Master Jadual:</strong> Tetapkan <strong>Kelas Asas</strong> di bawah cawangan <strong>Pengkalan</strong>, dan <strong>Kelas Intensif Algebra</strong> atau <strong>Prinsip Perakaunan</strong> di bawah cawangan <strong>Pasir Puteh</strong>. Sistem akan memadankan cawangan tersebut secara automatik.
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
           <div style="display:flex;gap:8px;align-items:center;">
@@ -779,6 +832,7 @@
     let allStudents = [];
     let subjectConfig = {};
     let masterJadual = [];
+    let nextRefSeq = 29; // Automatik bermula pada 029
 
     // 'regular2027' = Jana Jadual 2027 | 'holiday' = Jana Jadual Lain-Lain / Cuti Sekolah
     let activeCategory = 'regular2027';
@@ -794,16 +848,36 @@
       return activeCategory === 'holiday' ? holidaySlots : regular2027Slots;
     }
 
+    function formatAutoRefNo(seqNum, isHoliday) {
+      const n = Math.max(29, parseInt(seqNum, 10) || 29);
+      const padded = String(n).padStart(3, '0');
+      return isHoliday ? `PTTD/JK/2026/${padded}` : `PTTD/JW/2027/${padded}`;
+    }
+
+    function applyAutoRefToInput() {
+      const isHoliday = activeCategory === 'holiday';
+      const refVal = formatAutoRefNo(nextRefSeq, isHoliday);
+      document.getElementById('refNoInput').value = refVal;
+      const pvRef = document.getElementById('pvRef');
+      if (pvRef) pvRef.textContent = refVal;
+    }
+
     (function initDefaultDate() {
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('effectiveDateInput').value = today;
       document.getElementById('batchSingleDateInput').value = today;
       const mLvl = document.getElementById('masterFilterLevel');
+      const pLvl = document.getElementById('pickLevelFilter');
       ALL_LEVELS.forEach(l => {
         const opt = document.createElement('option');
         opt.value = l; opt.textContent = l;
         mLvl.appendChild(opt);
+
+        const opt2 = document.createElement('option');
+        opt2.value = l; opt2.textContent = l;
+        pLvl.appendChild(opt2);
       });
+      applyAutoRefToInput();
     })();
 
     function showToast(msg) {
@@ -833,8 +907,11 @@
       return s.includes('intensif algebra') || s.includes('algebra');
     }
 
-    // HANYA kelas bertanda cuti sekolah / program cuti dianggap Jadual Cuti Sekolah.
-    // Kelas Asas Matematik 2027 & Kelas Intensif Algebra 2027 kekal masuk ke Jadual 2027.
+    function isPrinsipAkaunSubject(subjName) {
+      const s = String(subjName || '').toLowerCase();
+      return s.includes('prinsip perakaunan') || s.includes('prinsip akaun') || s === 'akaun' || s === 'perakaunan';
+    }
+
     function isHolidayClassSubject(subjName) {
       const s = String(subjName || '').toLowerCase();
       return s.includes('cuti') || s.includes('dis 2026') || s.includes('disember 2026');
@@ -843,6 +920,7 @@
     function getDefaultBranchForSubject(subjName, primaryBranch) {
       if (isKelasAsasSubject(subjName)) return 'Pengkalan';
       if (isIntensifAlgebraSubject(subjName)) return 'Pasir Puteh';
+      if (isPrinsipAkaunSubject(subjName)) return 'Pasir Puteh';
       return primaryBranch || 'Pengkalan';
     }
 
@@ -855,7 +933,7 @@
     }
 
     function normalizeSubjectKey(subjName) {
-      return String(subjName || '')
+      let key = String(subjName || '')
         .replace(/^cuti\s*dis\s*2026\s*:\s*/i, '')
         .replace(/\(cuti\s*dis\s*2026\)/ig, '')
         .replace(/\b2027\b/g, '')
@@ -864,6 +942,11 @@
         .replace(/\s+/g, ' ')
         .trim()
         .toLowerCase();
+
+      if (key === 'prinsip perakaunan' || key === 'prinsip akaun' || key === 'perakaunan' || key === 'akaun') {
+        return 'prinsip perakaunan';
+      }
+      return key;
     }
 
     function extractStudentSubjects(stu) {
@@ -917,7 +1000,7 @@
       const brSel = document.getElementById('batchBranchSelect');
       if (isKelasAsasSubject(val)) {
         brSel.value = 'Pengkalan';
-      } else if (isIntensifAlgebraSubject(val)) {
+      } else if (isIntensifAlgebraSubject(val) || isPrinsipAkaunSubject(val)) {
         brSel.value = 'Pasir Puteh';
       }
     }
@@ -1007,6 +1090,10 @@
         allStudents = data.students || [];
         subjectConfig = data.subjectConfig || {};
         masterJadual = data.masterJadual || [];
+        if (data.nextRefSeq) {
+          nextRefSeq = Math.max(29, parseInt(data.nextRefSeq, 10) || 29);
+        }
+        applyAutoRefToInput();
 
         document.getElementById('gateView').style.display = 'none';
         document.getElementById('topbar').style.display = 'flex';
@@ -1129,9 +1216,10 @@
       selectedStudentObj = stu;
 
       document.getElementById('studentNameInput').value = stu.studentName.toUpperCase();
-      const modeMap = (stu.classFormat === 'Small Group' || stu.classFormat === 'SmallGroup' || stu.classFormat === 'Personal')
-        ? (stu.classFormat === 'SmallGroup' ? 'Small Group' : stu.classFormat)
-        : 'Regular';
+      let modeMap = 'Regular';
+      if (stu.classFormat === 'Small Group' || stu.classFormat === 'SmallGroup') modeMap = 'Small Group';
+      else if (stu.classFormat === 'Personal') modeMap = 'Personal';
+      else if (stu.classFormat === 'Mixed') modeMap = 'Mixed';
       document.getElementById('studentModeSelect').value = modeMap;
 
       const parsedSubjs = extractStudentSubjects(stu);
@@ -1152,12 +1240,13 @@
       const targetBranch = getDefaultBranchForSubject(subj, primaryBranch);
       const exactKey = String(subj || '').trim().toLowerCase();
       const looseKey = normalizeSubjectKey(subj);
+      const effectiveMode = (mode === 'Mixed') ? 'Regular' : mode;
 
       let matches = masterJadual.filter(m =>
         m.branch === targetBranch &&
         m.level === level &&
         (String(m.subject || '').trim().toLowerCase() === exactKey || normalizeSubjectKey(m.subject) === looseKey) &&
-        (m.mode === mode || !m.mode)
+        (m.mode === effectiveMode || !m.mode)
       );
 
       if (matches.length === 0) {
@@ -1168,7 +1257,7 @@
         );
       }
 
-      if (matches.length === 0 && (isKelasAsasSubject(subj) || isIntensifAlgebraSubject(subj))) {
+      if (matches.length === 0 && (isKelasAsasSubject(subj) || isIntensifAlgebraSubject(subj) || isPrinsipAkaunSubject(subj))) {
         matches = masterJadual.filter(m =>
           m.branch === targetBranch &&
           (String(m.subject || '').trim().toLowerCase() === exactKey || normalizeSubjectKey(m.subject) === looseKey)
@@ -1185,7 +1274,7 @@
       const subjs = extractStudentSubjects(selectedStudentObj);
 
       if (subjs.length === 0) {
-        showToast('Tiada subjek aktif dikesan pada pelajar ini. Anda boleh tambah slot secara manual.');
+        showToast('Tiada subjek aktif dikesan pada pelajar ini. Anda boleh tambah slot menggunakan "+ Tambah dari Master" atau "+ Slot Manual".');
         renderPreview();
         return;
       }
@@ -1193,11 +1282,13 @@
       const regularSubjs = subjs.filter(s => !isHolidayClassSubject(s));
       const holidaySubjs = subjs.filter(s => isHolidayClassSubject(s));
       const defaultDate = document.getElementById('effectiveDateInput').value || '';
+      const perSubjFormats = (selectedStudentObj && selectedStudentObj.perSubjectFormats) ? selectedStudentObj.perSubjectFormats : {};
 
-      // 1. Bina Jadual 2027 (termasuk Kelas Asas Matematik 2027 & Kelas Intensif Algebra 2027)
+      // 1. Bina Jadual 2027 (Prinsip Perakaunan & Algebra automatik Pasir Puteh, Kelas Asas automatik Pengkalan)
       const nextRegular = [];
       regularSubjs.forEach(subj => {
-        const { matches, targetBranch } = findMasterMatchesForSubject(subj, primaryBranch, level, mode);
+        const subjMode = perSubjFormats[subj] || mode;
+        const { matches, targetBranch } = findMasterMatchesForSubject(subj, primaryBranch, level, subjMode);
         if (matches.length > 0) {
           matches.forEach(m => {
             nextRegular.push({
@@ -1221,7 +1312,7 @@
         }
       });
 
-      // 2. Bina Jadual Lain-Lain / Cuti Sekolah (untuk kelas cuti sekolah bertanda cuti / Dis 2026 sahaja)
+      // 2. Bina Jadual Lain-Lain / Cuti Sekolah
       const nextHoliday = [];
       holidaySubjs.forEach(subj => {
         const { matches, targetBranch } = findMasterMatchesForSubject(subj, primaryBranch, level, mode);
@@ -1273,12 +1364,7 @@
 
       document.getElementById('holidaySectionBox').style.display = isHoliday ? 'block' : 'none';
 
-      const refInput = document.getElementById('refNoInput');
-      if (isHoliday && refInput.value.startsWith('PTTD/JW/2027/')) {
-        refInput.value = refInput.value.replace('PTTD/JW/2027/', 'PTTD/JK/2026/');
-      } else if (!isHoliday && refInput.value.startsWith('PTTD/JK/2026/')) {
-        refInput.value = refInput.value.replace('PTTD/JK/2026/', 'PTTD/JW/2027/');
-      }
+      applyAutoRefToInput();
 
       document.getElementById('effectiveDateLabelTitle').textContent =
         isHoliday ? 'Tarikh Mula Program Cuti Sekolah' : 'Tarikh Mula Berkuat Kuasa (Sesi 2027)';
@@ -1339,7 +1425,7 @@
       if (key === 'subject') {
         if (isKelasAsasSubject(val)) {
           activeList[idx].branch = 'Pengkalan';
-        } else if (isIntensifAlgebraSubject(val)) {
+        } else if (isIntensifAlgebraSubject(val) || isPrinsipAkaunSubject(val)) {
           activeList[idx].branch = 'Pasir Puteh';
         }
       }
@@ -1386,8 +1472,8 @@
 
       if (activeList.length === 0) {
         container.innerHTML = isHoliday
-          ? '<div style="font-size:13px;color:var(--muted);padding:10px 0;">Tiada slot Jadual Cuti Sekolah. Gunakan kotak di atas atau klik "+ Tambah Slot".</div>'
-          : '<div style="font-size:13px;color:var(--muted);padding:10px 0;">Tiada slot Jadual 2027. Klik "+ Tambah Slot" di atas.</div>';
+          ? '<div style="font-size:13px;color:var(--muted);padding:10px 0;">Tiada slot Jadual Cuti Sekolah. Gunakan kotak di atas atau klik "+ Slot Manual".</div>'
+          : '<div style="font-size:13px;color:var(--muted);padding:10px 0;">Tiada slot Jadual 2027. Klik "➕ Tambah dari Master" atau "+ Slot Manual" di atas.</div>';
         return;
       }
 
@@ -1474,7 +1560,7 @@
     function renderPreview() {
       const isHoliday = activeCategory === 'holiday';
       const name = document.getElementById('studentNameInput').value.trim().toUpperCase() || '-';
-      const ref = document.getElementById('refNoInput').value.trim() || '-';
+      const ref = document.getElementById('refNoInput').value.trim() || formatAutoRefNo(nextRefSeq, isHoliday);
       const level = document.getElementById('levelFilter').value || '-';
       const dateVal = document.getElementById('effectiveDateInput').value;
       const extraNote = document.getElementById('extraNoteInput').value.trim();
@@ -1625,11 +1711,14 @@
       const sorted = getSortedSlots();
       const uniqueBranches = [...new Set(sorted.map(s => s.branch).filter(Boolean))];
       const isHoliday = activeCategory === 'holiday';
+      const currentAutoRef = formatAutoRefNo(nextRefSeq, isHoliday);
+      document.getElementById('refNoInput').value = currentAutoRef;
+      renderPreview();
 
       const payload = {
         action: 'saveStudentJadual',
         pin: currentPin,
-        refNo: document.getElementById('refNoInput').value.trim(),
+        refNo: currentAutoRef,
         studentName: name,
         icNumber: selectedStudentObj ? selectedStudentObj.icNumber : '',
         level: document.getElementById('levelFilter').value,
@@ -1650,7 +1739,13 @@
         });
         const data = await res.json();
         if (data.success) {
-          showToast(data.message);
+          if (data.nextRefSeq) {
+            nextRefSeq = Math.max(nextRefSeq + 1, parseInt(data.nextRefSeq, 10) || (nextRefSeq + 1));
+          } else {
+            nextRefSeq += 1;
+          }
+          applyAutoRefToInput();
+          showToast(`${data.message} (No. Rujukan seterusnya sedia: ${document.getElementById('refNoInput').value})`);
           if (data.pdfUrl) {
             const banner = document.getElementById('driveLinkBanner');
             document.getElementById('drivePdfLink').href = data.pdfUrl;
@@ -1665,6 +1760,77 @@
         btn.disabled = false;
         btn.textContent = '☁️ Simpan Rekod & Drive';
       }
+    }
+
+    // =========================================================================
+    // MODAL PILIH SLOT MIX CLASS DARI MASTER JADUAL
+    // =========================================================================
+    function openPickMasterSlotModal() {
+      const currentLevel = document.getElementById('levelFilter').value;
+      document.getElementById('pickBranchFilter').value = 'ALL';
+      document.getElementById('pickLevelFilter').value = currentLevel || 'ALL';
+      document.getElementById('pickModeFilter').value = 'ALL';
+      document.getElementById('pickMasterSlotModal').classList.add('open');
+      renderPickMasterTable();
+    }
+
+    function closePickMasterSlotModal() {
+      document.getElementById('pickMasterSlotModal').classList.remove('open');
+    }
+
+    function renderPickMasterTable() {
+      const fBranch = document.getElementById('pickBranchFilter').value;
+      const fLevel = document.getElementById('pickLevelFilter').value;
+      const fMode = document.getElementById('pickModeFilter').value;
+      const tbody = document.getElementById('pickMasterTableBody');
+      tbody.innerHTML = '';
+
+      const filtered = masterJadual.filter(row => {
+        if (fBranch !== 'ALL' && row.branch !== fBranch) return false;
+        if (fLevel !== 'ALL' && row.level !== fLevel) return false;
+        if (fMode !== 'ALL' && row.mode !== fMode) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748B;">Tiada slot Master Jadual ditemui untuk tapisan ini.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(row => {
+        const idxInMaster = masterJadual.indexOf(row);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${row.branch}</strong></td>
+          <td>${row.level}</td>
+          <td><strong>${row.subject}</strong></td>
+          <td>${row.mode || 'Regular'}</td>
+          <td>${row.day} (${formatTime12h(row.startTime)} – ${formatTime12h(row.endTime)})</td>
+          <td><button type="button" class="btn btn-green btn-sm" onclick="appendMasterSlotToStudent(${idxInMaster})">+ Tambah Slot</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function appendMasterSlotToStudent(masterIdx) {
+      const m = masterJadual[masterIdx];
+      if (!m) return;
+      const defaultDate = document.getElementById('effectiveDateInput').value || '';
+      const activeList = getActiveSlots();
+
+      activeList.push({
+        subject: m.subject,
+        day: activeCategory === 'holiday' ? getMalayDayNameFromIso(defaultDate) : (m.day || 'Isnin'),
+        specificDate: activeCategory === 'holiday' ? defaultDate : '',
+        startTime: m.startTime || '20:00',
+        endTime: m.endTime || '21:30',
+        branch: m.branch || 'Pengkalan'
+      });
+
+      updateDualScheduleBanner();
+      renderSlotsEditor();
+      renderPreview();
+      showToast(`Slot ${m.subject} (${m.branch} - ${m.mode || 'Regular'}) ditambah ke jadual pelajar.`);
     }
 
     // =========================================================================
@@ -1701,7 +1867,7 @@
         if (isKelasAsasSubject(val)) {
           masterJadual[idx].branch = 'Pengkalan';
           renderMasterTable();
-        } else if (isIntensifAlgebraSubject(val)) {
+        } else if (isIntensifAlgebraSubject(val) || isPrinsipAkaunSubject(val)) {
           masterJadual[idx].branch = 'Pasir Puteh';
           renderMasterTable();
         }

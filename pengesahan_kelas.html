@@ -787,7 +787,7 @@ function renderPreview() {
     document.getElementById('outTotalFee').innerText = 'RM ' + total.toFixed(2);
 
     var customNextNote = document.getElementById('inNextMonthNote').value.trim();
-    var defaultNextNote = 'RM ' + monthFee.toFixed(2) + ' / bulan (bayaran bulanan bermula bulan kedua & seterusnya)';
+    var defaultNextNote = 'RM ' + monthFee.toFixed(2) + ' / bulan';
     document.getElementById('outNextMonthText').innerText = customNextNote || defaultNextNote;
 
     var payHeading = isDualBranch

@@ -95,9 +95,21 @@
             margin-top: -10px; margin-bottom: 10px; border-radius: 0 0 5px 5px;
         }
 
+        .payment-block { margin-top: 10px; }
+
+        /* AKTIF HANYA BILA PELAJAR AMBIL KELAS DI KEDUA-DUA CAWANGAN */
+        .payment-block.page-2-section {
+            page-break-before: always;
+            break-before: page;
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 2px dashed #CBD5E1;
+        }
+
         .pay-box {
             border: 1.5px solid #1E3A8A; border-radius: 8px; padding: 10px 12px; background: #F8FAFC;
-            display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 6px;
+            break-inside: avoid; page-break-inside: avoid;
         }
         .pay-details { flex: 1; }
         .pay-details h4 { margin: 0 0 5px 0; color: #1E3A8A; font-size: 10pt; }
@@ -118,17 +130,21 @@
         .qr-box img { width: 106px; height: 106px; object-fit: contain; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFF; padding: 3px; }
         .qr-caption { font-size: 7.8pt; color: #4B5563; margin-top: 2px; font-weight: 700; }
 
-        .notes-box { border: 1px solid #E5E7EB; background: #FFFBEB; border-radius: 6px; padding: 7px 11px; font-size: 8.6pt; color: #374151; margin-bottom: 8px; }
-        .doc-footer { border-top: 1px solid #CBD5E1; padding-top: 6px; display: flex; justify-content: space-between; font-size: 8.3pt; color: #6B7280; }
-
         /* TETAPAN CETAK PDF */
         @page { size: A4 portrait; margin: 0; }
         @media print {
             body { background: #FFFFFF; padding: 0; margin: 0; }
             .editor-wrapper, .gate-box { display: none !important; }
             .a4-sheet {
-                width: 210mm; min-height: 297mm; margin: 0; box-shadow: none;
+                width: 210mm; min-height: auto; margin: 0; box-shadow: none;
                 padding: 9mm 13mm; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+            }
+            .payment-block.page-2-section {
+                page-break-before: always;
+                break-before: page;
+                margin-top: 0;
+                padding-top: 11mm;
+                border-top: none;
             }
             a { text-decoration: none; }
         }
@@ -202,7 +218,7 @@
                     <option value="Online">Kelas Online (Google Meet / Zoom)</option>
                 </select>
                 <div id="dualBranchAutoHint" class="dual-branch-hint">
-                    📍 Dikesan kelas di 2 cawangan (Pengkalan &amp; Pasir Puteh) — kedua-dua lokasi &amp; peta Google Maps dipaparkan automatik.
+                    📍 Dikesan kelas di 2 cawangan (Pengkalan &amp; Pasir Puteh) — kedua-dua lokasi &amp; peta Google Maps dipaparkan automatik, dan maklumat bank jatuh ke Page 2.
                 </div>
             </div>
             <div class="fg">
@@ -263,7 +279,7 @@
             </div>
             <div class="fg full" style="grid-column: 1 / -1;">
                 <label>Nota Yuran Mulai Bulan Kedua &amp; Seterusnya (Auto-kira ikut yuran bulanan jika dibiarkan kosong)</label>
-                <input type="text" id="inNextMonthNote" placeholder="Contoh: RM 180.00 / bulan (bayaran bulanan bermula bulan kedua &amp; seterusnya)" oninput="renderPreview()">
+                <input type="text" id="inNextMonthNote" placeholder="Contoh: RM 180.00 / bulan (bayaran bulanan bermula bulan kedua & seterusnya)" oninput="renderPreview()">
             </div>
         </div>
 
@@ -374,34 +390,25 @@
             <strong>Nota Yuran Mulai Bulan Kedua &amp; Seterusnya:</strong> <span id="outNextMonthText">RM 0.00 / bulan</span>
         </div>
 
-        <div class="sec-heading" style="border-radius:4px; margin-bottom:7px;">MAKLUMAT PEMBAYARAN (PINDAHAN BANK / DUITNOW QR)</div>
-        <div class="pay-box">
-            <div class="pay-details">
-                <h4 id="outPayBranchTitle">Akaun Rasmi Pembayaran — Cawangan Pengkalan</h4>
-                <div class="acc-highlight">
-                    <img id="outBankLogo" class="bank-logo-img" src="" alt="Logo Bank">
-                    <div>
-                        <div><strong>Bank &amp; No. Akaun:</strong> <span id="outBankAcc">-</span></div>
-                        <div><strong>Nama Akaun:</strong> <span id="outAccHolder">-</span></div>
+        <div id="paymentBlock" class="payment-block">
+            <div class="sec-heading" style="border-radius:4px; margin:0 0 7px 0;">MAKLUMAT PEMBAYARAN (PINDAHAN BANK / DUITNOW QR)</div>
+            <div class="pay-box">
+                <div class="pay-details">
+                    <h4 id="outPayBranchTitle">Akaun Rasmi Pembayaran — Cawangan Pengkalan</h4>
+                    <div class="acc-highlight">
+                        <img id="outBankLogo" class="bank-logo-img" src="" alt="Logo Bank">
+                        <div>
+                            <div><strong>Bank &amp; No. Akaun:</strong> <span id="outBankAcc">-</span></div>
+                            <div><strong>Nama Akaun:</strong> <span id="outAccHolder">-</span></div>
+                        </div>
                     </div>
+                    <div id="outPayInstructions" class="pay-instructions"></div>
                 </div>
-                <div id="outPayInstructions" class="pay-instructions"></div>
+                <div class="qr-box" id="outQrContainer">
+                    <img id="outQrImg" src="" alt="DuitNow QR">
+                    <div class="qr-caption">Imbas DuitNow QR</div>
+                </div>
             </div>
-            <div class="qr-box" id="outQrContainer">
-                <img id="outQrImg" src="" alt="DuitNow QR">
-                <div class="qr-caption">Imbas DuitNow QR</div>
-            </div>
-        </div>
-
-        <div class="notes-box">
-            <strong>Catatan Penting Kehadiran Hari Pertama:</strong><br>
-1. Pelajar dimohon hadir 10 minit lebih awal sebelum kelas bermula dengan membawa alat tulis dan buku nota.<br>
-2. Sekiranya terdapat sebarang pertanyaan mengenai jadual atau pertukaran subjek, sila hubungi pihak pentadbiran cawangan sebelum tarikh mula kelas.
-        </div>
-
-        <div class="doc-footer">
-            <span id="outIssuedBy">Disediakan oleh: Pentadbiran PTTD</span>
-            <span>Dokumen janaan komputer — Sah tanpa tandatangan fizikal</span>
         </div>
     </div>
 </div>
@@ -687,6 +694,15 @@ function renderPreview() {
     var cfg = branchConfigs[baseKey] || DEFAULT_BRANCH_CONFIG['Pengkalan'];
     var branchDisplayLabel = isDualBranch ? 'Pengkalan & Pasir Puteh' : branch;
 
+    var payBlockEl = document.getElementById('paymentBlock');
+    if (payBlockEl) {
+        if (isDualBranch) {
+            payBlockEl.classList.add('page-2-section');
+        } else {
+            payBlockEl.classList.remove('page-2-section');
+        }
+    }
+
     var liveGmaps = document.getElementById('cfgGmaps').value.trim() || cfg.gmaps;
     var liveLandmarks = document.getElementById('cfgLandmarks').value.split('\n')
         .map(function(line) { return line.replace(/^[-•*]\s*/, '').trim(); })
@@ -882,7 +898,6 @@ function initDatabaseStudents() {
 
         activeStaffName = data.staff.name.toUpperCase() + ' (' + data.staff.initial + ')';
         document.getElementById('staffBadgeDisplay').innerText = '👤 ' + activeStaffName;
-        document.getElementById('outIssuedBy').innerText = 'Disediakan oleh: ' + activeStaffName;
         allStudentsList = data.students || [];
 
         var gradeSel = document.getElementById('dbGrade');

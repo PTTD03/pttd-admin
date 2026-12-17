@@ -36,6 +36,10 @@
         .btn-open-pdf { background: #0F2544; color: #FFFFFF; padding: 9px 13px; border-radius: 6px; font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; flex-shrink: 0; }
         .jadual-badge-ok { font-size: 11.5px; color: #059669; font-weight: 600; margin-top: 4px; }
         .jadual-badge-none { font-size: 11.5px; color: #6B7280; margin-top: 4px; }
+        .dual-branch-hint {
+            margin-top: 5px; font-size: 11.5px; font-weight: 700; color: #92400E;
+            background: #FEF3C7; border: 1px solid #FCD34D; padding: 5px 9px; border-radius: 6px; display: none;
+        }
         .settings-panel { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 14px; margin-top: 12px; }
         .settings-toggle { font-size: 13px; font-weight: bold; color: #92400E; cursor: pointer; display: inline-block; margin-top: 10px; }
         .action-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
@@ -65,6 +69,7 @@
         .loc-block { padding: 4px 0; }
         .loc-block + .loc-block { border-top: 1px dashed #CBD5E1; margin-top: 6px; padding-top: 6px; }
         .loc-title { font-weight: 700; color: #1E3A8A; font-size: 9.8pt; }
+        .loc-subj-tag { font-size: 8.5pt; font-weight: 700; color: #92400E; background: #FEF3C7; display: inline-block; padding: 1px 7px; border-radius: 4px; margin-top: 2px; }
         .loc-landmark-title { font-size: 8.8pt; font-weight: 700; color: #374151; margin-top: 2px; }
         .loc-landmark-list { margin: 2px 0 4px 16px; padding: 0; font-size: 8.8pt; color: #374151; line-height: 1.38; }
         .loc-landmark-list li { margin-bottom: 1px; }
@@ -192,17 +197,20 @@
                 <select id="inBranch" onchange="onBranchChange()">
                     <option value="Pengkalan">Cawangan Pengkalan</option>
                     <option value="Pasir Puteh">Cawangan Pasir Puteh</option>
-                    <option value="Dual_Pengkalan">Kedua-dua Cawangan (Subjek Pertama: Pengkalan → Akaun CIMB)</option>
-                    <option value="Dual_PasirPuteh">Kedua-dua Cawangan (Subjek Pertama: Pasir Puteh → Akaun Bank Islam)</option>
+                    <option value="Dual_Pengkalan">Kedua-dua Cawangan (Utama: Pengkalan → Akaun CIMB)</option>
+                    <option value="Dual_PasirPuteh">Kedua-dua Cawangan (Utama: Pasir Puteh → Akaun Bank Islam)</option>
                     <option value="Online">Kelas Online (Google Meet / Zoom)</option>
                 </select>
+                <div id="dualBranchAutoHint" class="dual-branch-hint">
+                    📍 Dikesan kelas di 2 cawangan (Pengkalan &amp; Pasir Puteh) — kedua-dua lokasi &amp; peta Google Maps dipaparkan automatik.
+                </div>
             </div>
             <div class="fg">
                 <label>Tarikh Mula Kelas *</label>
                 <input type="date" id="inStartDate" onchange="renderPreview()">
             </div>
             <div class="fg">
-                <label>Hari &amp; Masa Kelas / Jadual (Teks Manual)</label>
+                <label>Hari &amp; Masa Kelas / Jadual (Teks Manual / Auto Jadual)</label>
                 <input type="text" id="inSchedule" placeholder="Contoh: Setiap Isnin & Rabu (8.00 - 9.30 Malam)" oninput="renderPreview()">
             </div>
             <div class="fg full">
@@ -215,7 +223,7 @@
             </div>
             <div class="fg full">
                 <label>Subjek Pilihan *</label>
-                <input type="text" id="inSubjects" placeholder="Contoh: Bahasa Melayu, Bahasa Inggeris, Matematik, Sains" oninput="renderPreview()">
+                <input type="text" id="inSubjects" placeholder="Contoh: Bahasa Melayu, Bahasa Inggeris, Matematik, Sains" oninput="onSubjectsManualInput()">
             </div>
             <div class="fg">
                 <label>Nama Penjaga</label>
@@ -387,8 +395,8 @@
 
         <div class="notes-box">
             <strong>Catatan Penting Kehadiran Hari Pertama:</strong><br>
-            1. Pelajar dimohon hadir 10 minit lebih awal sebelum kelas bermula dengan membawa alat tulis dan buku nota.<br>
-            2. Sekiranya terdapat sebarang pertanyaan mengenai jadual atau pertukaran subjek, sila hubungi pihak pentadbiran cawangan sebelum tarikh mula kelas.
+1. Pelajar dimohon hadir 10 minit lebih awal sebelum kelas bermula dengan membawa alat tulis dan buku nota.<br>
+2. Sekiranya terdapat sebarang pertanyaan mengenai jadual atau pertukaran subjek, sila hubungi pihak pentadbiran cawangan sebelum tarikh mula kelas.
         </div>
 
         <div class="doc-footer">
@@ -471,6 +479,7 @@ var DEFAULT_BRANCH_CONFIG = {
 var branchConfigs = {};
 var allStudentsList = [];
 var activeStaffName = 'Pentadbiran PTTD';
+var selectedStudentScheduleBranches = [];
 
 function showBlockedGate(msg) {
     document.getElementById('gateTitle').textContent = '🔒 Akses Terhad Staf PTTD';
@@ -502,6 +511,65 @@ function getBaseBranchKey(branchVal) {
 
 function isDualBranchSelection(branchVal) {
     return branchVal === 'Dual_Pengkalan' || branchVal === 'Dual_PasirPuteh';
+}
+
+// Pengesanan pintar sama ada subjek/rekod jadual melibatkan 2 cawangan (Pengkalan & Pasir Puteh)
+function detectDualBranchesFromStudentData(primaryBranch, subjectsText, jadualBranches, jadualSummary) {
+    var branchSet = {};
+    if (primaryBranch === 'Pengkalan' || primaryBranch === 'Pasir Puteh') {
+        branchSet[primaryBranch] = true;
+    }
+
+    (jadualBranches || []).forEach(function(b) {
+        if (b === 'Pengkalan' || b === 'Pasir Puteh') branchSet[b] = true;
+    });
+
+    var combinedText = (String(subjectsText || '') + ' ' + String(jadualSummary || '')).toLowerCase();
+    if (combinedText.indexOf('pengkalan') !== -1) branchSet['Pengkalan'] = true;
+    if (combinedText.indexOf('pasir puteh') !== -1) branchSet['Pasir Puteh'] = true;
+
+    // Subjek khas Pasir Puteh (Prinsip Perakaunan / Prinsip Akaun / Intensif Algebra)
+    if (
+        combinedText.indexOf('prinsip perakaunan') !== -1 ||
+        combinedText.indexOf('prinsip akaun') !== -1 ||
+        combinedText.indexOf('intensif algebra') !== -1 ||
+        combinedText.indexOf('algebra') !== -1
+    ) {
+        branchSet['Pasir Puteh'] = true;
+    }
+
+    // Subjek khas Pengkalan (Kelas Asas Matematik / Asas BI)
+    if (
+        combinedText.indexOf('kelas asas') !== -1 ||
+        combinedText.indexOf('asas matematik') !== -1 ||
+        combinedText.indexOf('asas bi') !== -1
+    ) {
+        branchSet['Pengkalan'] = true;
+    }
+
+    return Boolean(branchSet['Pengkalan'] && branchSet['Pasir Puteh']);
+}
+
+function getBranchSubjectTags(subjectsText) {
+    var pgList = [];
+    var ppList = [];
+    String(subjectsText || '').split(/[,|]/).forEach(function(raw) {
+        var s = raw.replace(/^cuti\s*dis\s*2026\s*:\s*/i, '').trim();
+        if (!s || s === '-') return;
+        var low = s.toLowerCase();
+        if (
+            low.indexOf('pasir puteh') !== -1 ||
+            low.indexOf('prinsip perakaunan') !== -1 ||
+            low.indexOf('prinsip akaun') !== -1 ||
+            low.indexOf('intensif algebra') !== -1 ||
+            low.indexOf('algebra') !== -1
+        ) {
+            ppList.push(s);
+        } else {
+            pgList.push(s);
+        }
+    });
+    return { Pengkalan: pgList, 'Pasir Puteh': ppList };
 }
 
 function saveBranchConfig() {
@@ -539,6 +607,20 @@ function toggleBranchSettings() {
     box.style.display = (box.style.display === 'none') ? 'block' : 'none';
 }
 
+function onSubjectsManualInput() {
+    var curBranch = document.getElementById('inBranch').value;
+    var baseBranch = getBaseBranchKey(curBranch);
+    var subjs = document.getElementById('inSubjects').value;
+    var isDual = detectDualBranchesFromStudentData(baseBranch, subjs, selectedStudentScheduleBranches, '');
+
+    if (isDual && !isDualBranchSelection(curBranch)) {
+        document.getElementById('inBranch').value = (baseBranch === 'Pasir Puteh') ? 'Dual_PasirPuteh' : 'Dual_Pengkalan';
+        onBranchChange();
+        return;
+    }
+    renderPreview();
+}
+
 function onBranchChange() {
     var bVal = document.getElementById('inBranch').value;
     var bKey = getBaseBranchKey(bVal);
@@ -549,6 +631,10 @@ function onBranchChange() {
     document.getElementById('cfgBankAcc').value = cfg.bankAcc || '';
     document.getElementById('cfgAccHolder').value = cfg.accHolder || '';
     document.getElementById('cfgQrUpload').value = '';
+
+    var hintEl = document.getElementById('dualBranchAutoHint');
+    if (hintEl) hintEl.style.display = isDualBranchSelection(bVal) ? 'block' : 'none';
+
     renderPreview();
 }
 
@@ -561,12 +647,15 @@ function formatDateMalay(isoStr) {
     return parseInt(parts[2], 10) + ' ' + (months[mIdx] || parts[1]) + ' ' + parts[0];
 }
 
-function buildSingleLocationHtml(cfg, overrideGmaps, overrideLandmarks) {
+function buildSingleLocationHtml(cfg, overrideGmaps, overrideLandmarks, subjListForBranch) {
     var gmaps = (overrideGmaps !== undefined) ? overrideGmaps : cfg.gmaps;
     var landmarks = (overrideLandmarks !== undefined) ? overrideLandmarks : (cfg.landmarks || []);
 
     var html = '<div class="loc-block">';
     html += '<div class="loc-title">' + cfg.title + '</div>';
+    if (subjListForBranch && subjListForBranch.length > 0) {
+        html += '<div class="loc-subj-tag">Subjek: ' + subjListForBranch.join(', ') + '</div>';
+    }
     if (landmarks.length > 0) {
         html += '<div class="loc-landmark-title">Landmark :</div>';
         html += '<ul class="loc-landmark-list">' + landmarks.map(function(l) { return '<li>' + l + '</li>'; }).join('') + '</ul>';
@@ -615,9 +704,17 @@ function renderPreview() {
     if (isDualBranch) {
         var cfgPg = branchConfigs['Pengkalan'];
         var cfgPp = branchConfigs['Pasir Puteh'];
-        locCell.innerHTML = buildSingleLocationHtml(cfgPg) + buildSingleLocationHtml(cfgPp);
+        var tags = getBranchSubjectTags(subjects);
+        var pgOverrideGm = (baseKey === 'Pengkalan') ? liveGmaps : undefined;
+        var pgOverrideLm = (baseKey === 'Pengkalan') ? liveLandmarks : undefined;
+        var ppOverrideGm = (baseKey === 'Pasir Puteh') ? liveGmaps : undefined;
+        var ppOverrideLm = (baseKey === 'Pasir Puteh') ? liveLandmarks : undefined;
+
+        locCell.innerHTML =
+            buildSingleLocationHtml(cfgPg, pgOverrideGm, pgOverrideLm, tags['Pengkalan']) +
+            buildSingleLocationHtml(cfgPp, ppOverrideGm, ppOverrideLm, tags['Pasir Puteh']);
     } else {
-        locCell.innerHTML = buildSingleLocationHtml(cfg, liveGmaps, liveLandmarks);
+        locCell.innerHTML = buildSingleLocationHtml(cfg, liveGmaps, liveLandmarks, null);
     }
 
     document.getElementById('outSubjects').innerText = subjects;
@@ -678,7 +775,7 @@ function renderPreview() {
     document.getElementById('outNextMonthText').innerText = customNextNote || defaultNextNote;
 
     var payHeading = isDualBranch
-        ? ('Akaun Rasmi Pembayaran — ' + cfg.title + ' (Cawangan Utama / Subjek Pertama)')
+        ? ('Akaun Rasmi Pembayaran — ' + cfg.title + ' (Cawangan Utama)')
         : ('Akaun Rasmi Pembayaran — ' + (branch === 'Online' ? 'Kelas Online PTTD' : ('Cawangan ' + branch)));
     var payPhoneDisplay = cfg.phone || '019-570 2760';
 
@@ -712,11 +809,15 @@ function renderPreview() {
     if (isDualBranch) {
         var pg = branchConfigs['Pengkalan'];
         var pp = branchConfigs['Pasir Puteh'];
+        var waTags = getBranchSubjectTags(subjects);
+        var pgSubjNote = waTags['Pengkalan'].length ? (' (' + waTags['Pengkalan'].join(', ') + ')') : '';
+        var ppSubjNote = waTags['Pasir Puteh'].length ? (' (' + waTags['Pasir Puteh'].join(', ') + ')') : '';
+
         waLocationText =
-            "\n📍 *Lokasi Cawangan Pengkalan:*\n" +
+            "\n📍 *Lokasi Cawangan Pengkalan" + pgSubjNote + ":*\n" +
             pg.gmaps + "\n" +
             "_Landmark: " + pg.landmarks.join(', ') + "_\n\n" +
-            "📍 *Lokasi Cawangan Pasir Puteh:*\n" +
+            "📍 *Lokasi Cawangan Pasir Puteh" + ppSubjNote + ":*\n" +
             pp.gmaps + "\n" +
             "_Landmark: " + pp.landmarks.join(', ') + "_\n";
     } else if (liveGmaps) {
@@ -822,8 +923,13 @@ function applySelectedStudent() {
     document.getElementById('inGrade').value = stu.grade2027;
 
     var primaryBranch = stu.branchSelect || 'Pengkalan';
-    var hasBothBranches = (stu.jadualBranches && stu.jadualBranches.length > 1) ||
-                          (stu.selectedSubjects && stu.selectedSubjects.indexOf('Pengkalan') !== -1 && stu.selectedSubjects.indexOf('Pasir Puteh') !== -1);
+    selectedStudentScheduleBranches = stu.jadualBranches || [];
+    var hasBothBranches = detectDualBranchesFromStudentData(
+        primaryBranch,
+        stu.selectedSubjects,
+        stu.jadualBranches,
+        stu.jadualSummary
+    );
 
     if (hasBothBranches) {
         document.getElementById('inBranch').value = (primaryBranch === 'Pasir Puteh') ? 'Dual_PasirPuteh' : 'Dual_Pengkalan';
@@ -832,6 +938,9 @@ function applySelectedStudent() {
     }
 
     document.getElementById('inSubjects').value = stu.selectedSubjects;
+    if (stu.jadualSummary) {
+        document.getElementById('inSchedule').value = stu.jadualSummary;
+    }
     document.getElementById('inJadualPdfUrl').value = stu.jadualPdfUrl || '';
     document.getElementById('inGuardian').value = (stu.guardianName || '').toUpperCase();
     document.getElementById('inPhone').value = stu.motherPhone || stu.fatherPhone || '';

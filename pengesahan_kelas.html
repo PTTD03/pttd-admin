@@ -104,7 +104,7 @@
 
         .pay-box {
             border: 1.5px solid #1E3A8A; border-radius: 8px; padding: 9px 11px; background: #F8FAFC;
-            display: flex; justify-content: space-between; align-items: flex-start; gap: 11px; margin-bottom: 4px;
+            display: flex; justify-content: space-between; align-items: stretch; gap: 12px; margin-bottom: 4px;
             break-inside: avoid; page-break-inside: avoid;
         }
         .pay-details { flex: 1; }
@@ -122,11 +122,18 @@
         .pay-instructions { font-size: 8.4pt; color: #1F2937; line-height: 1.35; }
         .pay-instructions ul { margin: 2px 0 2px 18px; padding: 0; }
         .pay-instructions li { margin-bottom: 1px; }
-        .qr-box { width: 108px; text-align: center; flex-shrink: 0; padding-top: 2px; }
-        .qr-box img { width: 100px; height: 100px; object-fit: contain; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFF; padding: 3px; }
-        .qr-caption { font-size: 7.6pt; color: #4B5563; margin-top: 2px; font-weight: 700; }
+        .qr-box {
+            width: 162px; flex-shrink: 0;
+            display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+        }
+        .qr-box img {
+            flex: 1; min-height: 0; width: 100%; max-width: 162px;
+            object-fit: contain; border: 1px solid #CBD5E1; border-radius: 6px;
+            background: #FFF; padding: 4px;
+        }
+        .qr-caption { font-size: 7.8pt; color: #4B5563; margin-top: 4px; font-weight: 700; text-align: center; }
 
-       /* TETAPAN CETAK PDF - MARGIN KEMAS & 1 PAGE A4 */
+        /* TETAPAN CETAK PDF - MARGIN KEMAS & 1 PAGE A4 */
         @page { size: A4 portrait; margin: 10mm 11mm; }
         @media print {
             html, body { width: 100%; background: #FFFFFF; padding: 0; margin: 0; }
@@ -170,13 +177,14 @@
                 break-inside: avoid;
                 page-break-inside: avoid;
             }
-            .pay-box { padding: 6px 8px; gap: 8px; margin-bottom: 0; }
+            .pay-box { padding: 6px 8px; gap: 10px; margin-bottom: 0; align-items: stretch; }
             .pay-details h4 { margin: 0 0 3px 0; font-size: 8.7pt; }
             .acc-highlight { padding: 4px 7px; font-size: 8.4pt; margin: 2px 0 4px 0; }
             .bank-logo-img { height: 25px; }
             .pay-instructions { font-size: 7.4pt; line-height: 1.18; }
-            .qr-box { width: 82px; }
-            .qr-box img { width: 76px; height: 76px; }
+            .qr-box { width: 138px; }
+            .qr-box img { max-width: 138px; padding: 3px; }
+            .qr-caption { font-size: 7.2pt; margin-top: 3px; }
             a { text-decoration: none; }
         }
     </style>
@@ -841,7 +849,7 @@ function renderPreview() {
     var qrImg = document.getElementById('outQrImg');
     if (cfg.qrDataUrl) {
         qrImg.src = cfg.qrDataUrl;
-        qrCont.style.display = 'block';
+        qrCont.style.display = 'flex';
     } else {
         qrCont.style.display = 'none';
     }

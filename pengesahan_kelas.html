@@ -132,25 +132,22 @@
 
         /* TETAPAN CETAK PDF */
         @page { size: A4 portrait; margin: 0; }
-       @media print {
-    body { background: #FFFFFF; padding: 0; margin: 0; }
-    .editor-wrapper, .gate-box { display: none !important; }
-    .a4-sheet {
-        width: 210mm; min-height: auto; margin: 0; box-shadow: none;
-        padding: 8mm 12mm;
-        zoom: 0.86;
-        -webkit-print-color-adjust: exact; print-color-adjust: exact;
-    }
-    .payment-block.page-2-section {
-        page-break-before: always;
-        break-before: page;
-        zoom: 1;
-        margin-top: 0;
-        padding-top: 11mm;
-        border-top: none;
-    }
-    a { text-decoration: none; }
-}
+               @media print {
+            body { background: #FFFFFF; padding: 0; margin: 0; }
+            .editor-wrapper, .gate-box { display: none !important; }
+            .a4-sheet {
+                width: 210mm; min-height: auto; margin: 0; box-shadow: none;
+                padding: 9mm 13mm; -webkit-print-color-adjust: exact; print-color-adjust: exact;
+            }
+            .payment-block.page-2-section {
+                page-break-before: always;
+                break-before: page;
+                margin-top: 0;
+                padding-top: 11mm;
+                border-top: none;
+            }
+            a { text-decoration: none; }
+        }
     </style>
 </head>
 <body>

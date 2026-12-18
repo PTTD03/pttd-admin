@@ -126,15 +126,15 @@
         .qr-box img { width: 100px; height: 100px; object-fit: contain; border: 1px solid #CBD5E1; border-radius: 6px; background: #FFF; padding: 3px; }
         .qr-caption { font-size: 7.6pt; color: #4B5563; margin-top: 2px; font-weight: 700; }
 
-        /* TETAPAN CETAK PDF - SEMUA MUAT 1 PAGE A4 & LOGO PENUH LEBAR */
-        @page { size: A4 portrait; margin: 5mm 7mm; }
+       /* TETAPAN CETAK PDF - MARGIN KEMAS & 1 PAGE A4 */
+        @page { size: A4 portrait; margin: 10mm 11mm; }
         @media print {
             html, body { width: 100%; background: #FFFFFF; padding: 0; margin: 0; }
             .editor-wrapper, .gate-box { display: none !important; }
             .a4-sheet {
                 width: 100% !important; min-height: auto !important; margin: 0 !important;
                 padding: 0 !important; box-shadow: none !important;
-                font-size: 8.4pt; line-height: 1.22;
+                font-size: 8.3pt; line-height: 1.2;
                 -webkit-print-color-adjust: exact; print-color-adjust: exact;
             }
             .doc-header { padding-bottom: 4px; margin-bottom: 5px; }
@@ -143,23 +143,23 @@
                 height: auto !important; margin: 0 0 3px 0 !important;
                 display: block; object-fit: contain;
             }
-            .doc-title { font-size: 11.4pt; margin: 2px 0 1px 0; }
-            .doc-meta { margin-top: 2px; font-size: 8pt; }
+            .doc-title { font-size: 11.2pt; margin: 2px 0 1px 0; }
+            .doc-meta { margin-top: 2px; font-size: 7.9pt; }
             .info-table { margin-bottom: 5px; }
-            .info-table td, .fee-table th, .fee-table td { padding: 2.8px 6px; }
+            .info-table td, .fee-table th, .fee-table td { padding: 2.6px 6px; }
             .loc-block { padding: 1.5px 0; }
-            .loc-block + .loc-block { margin-top: 3px; padding-top: 3px; }
-            .loc-title { font-size: 8.6pt; }
-            .loc-subj-tag { font-size: 7.6pt; padding: 1px 5px; margin-top: 1px; }
-            .loc-landmark-title { font-size: 7.8pt; margin-top: 1px; }
-            .loc-landmark-list { margin: 1px 0 2px 14px; font-size: 7.6pt; line-height: 1.18; }
+            .loc-block + .loc-block { margin-top: 2.5px; padding-top: 2.5px; }
+            .loc-title { font-size: 8.5pt; }
+            .loc-subj-tag { font-size: 7.5pt; padding: 1px 5px; margin-top: 1px; }
+            .loc-landmark-title { font-size: 7.7pt; margin-top: 1px; }
+            .loc-landmark-list { margin: 1px 0 2px 14px; font-size: 7.5pt; line-height: 1.16; }
             .map-links-wrap { margin-top: 2px; gap: 4px; }
-            .map-pill { padding: 2px 7px; font-size: 7.6pt; }
-            .map-url-text, .jadual-url-text { font-size: 7.3pt; }
-            .sec-heading { margin: 5px 0 0 0; padding: 3px 8px; font-size: 8.5pt; }
+            .map-pill { padding: 2px 7px; font-size: 7.5pt; }
+            .map-url-text, .jadual-url-text { font-size: 7.2pt; }
+            .sec-heading { margin: 5px 0 0 0; padding: 3px 8px; font-size: 8.4pt; }
             .fee-table { margin-bottom: 5px; }
-            .fee-total-row td { font-size: 9pt; }
-            .next-month-note { margin-top: -5px; margin-bottom: 5px; padding: 3px 8px; font-size: 7.8pt; }
+            .fee-total-row td { font-size: 8.9pt; }
+            .next-month-note { margin-top: -5px; margin-bottom: 5px; padding: 3px 8px; font-size: 7.7pt; }
             .payment-block,
             .payment-block.page-2-section {
                 page-break-before: auto !important;
@@ -171,12 +171,12 @@
                 page-break-inside: avoid;
             }
             .pay-box { padding: 6px 8px; gap: 8px; margin-bottom: 0; }
-            .pay-details h4 { margin: 0 0 3px 0; font-size: 8.8pt; }
-            .acc-highlight { padding: 4px 7px; font-size: 8.5pt; margin: 2px 0 4px 0; }
-            .bank-logo-img { height: 26px; }
-            .pay-instructions { font-size: 7.5pt; line-height: 1.2; }
-            .qr-box { width: 84px; }
-            .qr-box img { width: 78px; height: 78px; }
+            .pay-details h4 { margin: 0 0 3px 0; font-size: 8.7pt; }
+            .acc-highlight { padding: 4px 7px; font-size: 8.4pt; margin: 2px 0 4px 0; }
+            .bank-logo-img { height: 25px; }
+            .pay-instructions { font-size: 7.4pt; line-height: 1.18; }
+            .qr-box { width: 82px; }
+            .qr-box img { width: 76px; height: 76px; }
             a { text-decoration: none; }
         }
     </style>
